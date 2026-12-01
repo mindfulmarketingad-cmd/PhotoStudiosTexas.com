@@ -21,6 +21,7 @@ import studio_info as si
 from category_pages import CategoryMixin
 from directory_pages import DirectoryMixin
 from extra_pages import TOOLS, ExtrasMixin
+from pet_portraits import PetMixin
 from guides import GuidesMixin
 from lead_form import LeadMixin
 from trust_pages import LEGAL_LINKS, TrustMixin
@@ -237,7 +238,7 @@ class City:
         return len(self.studios)
 
 
-class Site(DirectoryMixin, CategoryMixin, ExtrasMixin, GuidesMixin, TrustMixin, LeadMixin):
+class Site(DirectoryMixin, CategoryMixin, ExtrasMixin, GuidesMixin, TrustMixin, LeadMixin, PetMixin):
     def __init__(self):
         payload = load_json(DATA_PATH)
         self.config = load_json(CONFIG_PATH)
@@ -381,6 +382,7 @@ class Site(DirectoryMixin, CategoryMixin, ExtrasMixin, GuidesMixin, TrustMixin, 
             *(("categories", "/categories/", "Categories"),) * bool(self.categories_exist()),
             ("blog", "/blog/", "Blog"),
             ("tools", "/tools/", "Free Tools"),
+            ("pets", "/custom-pet-portraits/", "Pet Portraits"),
             ("service", "/services/", "Services"),
             ("about", "/about/", "About"),
         ]
@@ -405,6 +407,7 @@ class Site(DirectoryMixin, CategoryMixin, ExtrasMixin, GuidesMixin, TrustMixin, 
             *(("/categories/", "Categories"),) * bool(self.categories_exist()),
             ("/blog/", "Blog"),
             ("/tools/", "Free photo tools"),
+            ("/custom-pet-portraits/", "Custom pet portraits"),
             ("/services/", "Services"),
             ("/about/", "About / Contact"),
             ("/sitemap/", "HTML sitemap"),
@@ -414,7 +417,7 @@ class Site(DirectoryMixin, CategoryMixin, ExtrasMixin, GuidesMixin, TrustMixin, 
         service_html = "".join(
             f'<li><a href="/services/{esc(service["slug"])}/">{esc(service["name"])}</a></li>'
             for service in self.services
-        ) + "".join(
+        ) + '<li><a href="/custom-pet-portraits/">Custom Pet Portraits</a></li>' + "".join(
             f'<li><a href="/tools/{tool["slug"]}/">{esc(tool["name"])}</a> <span class="muted">(free)</span></li>'
             for tool in TOOLS[:2]
         )
@@ -426,7 +429,7 @@ class Site(DirectoryMixin, CategoryMixin, ExtrasMixin, GuidesMixin, TrustMixin, 
   <div class="wrap footer-grid">
     <div>
       <a class="footer-logo" href="/"><img src="/assets/logo-dark.svg" alt="PhotoStudiosTexas" width="276" height="48"></a>
-      <p>A directory of photo studios in Texas, plus photo editing and photo enhancement when you need the pictures finished.</p>
+      <p>A directory of photo studios in Texas, plus photo editing, photo enhancement, and custom pet portraits.</p>
     </div>
     <div>
       <h2>Explore</h2>
@@ -640,6 +643,7 @@ class Site(DirectoryMixin, CategoryMixin, ExtrasMixin, GuidesMixin, TrustMixin, 
     <script type="application/json" id="city-paths">{json.dumps(city_paths, ensure_ascii=False, separators=(",", ":"))}</script>
     <div class="hero-actions">
       <a class="btn btn-orange" href="#cities">Browse Cities</a>
+      <a class="btn btn-ghost" href="/custom-pet-portraits/">Pet portraits</a>
       <a class="btn btn-ghost" href="/services/">Photo services</a>
     </div>
     <p class="hero-chip-label">Popular cities</p>
@@ -981,6 +985,7 @@ class Site(DirectoryMixin, CategoryMixin, ExtrasMixin, GuidesMixin, TrustMixin, 
         <li><strong>Studio pages.</strong> Hours, specialties, amenities, the Google rating and star breakdown, a map, and links to nearby studios.</li>
         <li><strong><a href="/blog/">City guides</a>.</strong> Ranked lists of the best photo studios in {blog_count} Texas cities, using one open formula that weighs rating by review count.</li>
         <li><strong><a href="/tools/">Free photo tools</a>.</strong> A <a href="/tools/image-background-remover/">background remover</a>, resizer, compressor, cropper, and converter that run in your browser.</li>
+        <li><strong><a href="/custom-pet-portraits/">Custom pet portraits</a>.</strong> Upload a pet photo, pick a style, and get a portrait. The first three are free.</li>
         <li><strong><a href="/services/">Photo services</a>.</strong> {self._about_services()}</li>
       </ul>
       <h2>Where the listings come from</h2>
@@ -1032,6 +1037,7 @@ class Site(DirectoryMixin, CategoryMixin, ExtrasMixin, GuidesMixin, TrustMixin, 
         static.extend(self.guide_sitemap_entries())
         static.extend((self.blog_path(city), self.blog_title(city)) for city in self.blog_cities)
         static.append(("/tools/", "Free photo tools"))
+        static.append(("/custom-pet-portraits/", "Custom pet portraits"))
         static.extend((f"/tools/{tool['slug']}/", tool["name"]) for tool in TOOLS)
         static.append(("/about/", "About / Contact"))
         static.extend(LEGAL_LINKS)
@@ -1092,6 +1098,7 @@ class Site(DirectoryMixin, CategoryMixin, ExtrasMixin, GuidesMixin, TrustMixin, 
         <li><a href="/blog/">Best photo studios by city</a></li>
         {'<li><a href="/categories/">Photo studio categories</a></li>' if self.categories_exist() else ""}
         <li><a href="/tools/">Free photo tools</a></li>
+        <li><a href="/custom-pet-portraits/">Custom pet portraits</a></li>
         <li><a href="/services/">Photo editing &amp; enhancement</a></li>
         <li><a href="/about/">About &amp; contact</a></li>
         <li><a href="/sitemap/">HTML sitemap</a></li>
@@ -1195,6 +1202,7 @@ class Site(DirectoryMixin, CategoryMixin, ExtrasMixin, GuidesMixin, TrustMixin, 
         self.build_blog()
         self.build_guides()
         self.build_tools()
+        self.build_pet_portraits()
         self.build_legal()
         self.build_claim_pages()
         self.build_html_sitemap()

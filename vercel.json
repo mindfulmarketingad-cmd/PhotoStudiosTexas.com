@@ -5,6 +5,11 @@
   "outputDirectory": "dist",
   "cleanUrls": true,
   "trailingSlash": true,
+  "functions": {
+    "api/pet-generate.js": { "maxDuration": 60 },
+    "api/pet-webhook.js": { "maxDuration": 30 },
+    "api/pet-confirm.js": { "maxDuration": 30 }
+  },
   "headers": [
     {
       "source": "/(.*)",
