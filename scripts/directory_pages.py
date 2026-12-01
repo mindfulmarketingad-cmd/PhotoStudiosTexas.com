@@ -14,7 +14,9 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 import categories as cat
+import page_copy as copy
 import studio_info as si
+from guides import extra_faq_for, guides_for_page
 from lead_form import CTA_LABEL, scrub_contact
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -81,20 +83,37 @@ class DirectoryMixin:
         if getattr(self, "_prepared", False):
             return
         enrich = json.loads(ENRICH_PATH.read_text(encoding="utf-8")) if ENRICH_PATH.is_file() else {}
+        evidence_path = ROOT / "data" / "website-evidence.json"
+        evidence = json.loads(evidence_path.read_text(encoding="utf-8")) if evidence_path.is_file() else {}
         cat_path = ROOT / "data" / "category-evidence.json"
         cat_ev = json.loads(cat_path.read_text(encoding="utf-8")).get("studios", {}) if cat_path.is_file() else {}
         self.cat_ev: dict[str, dict] = {pid: v["categories"] for pid, v in cat_ev.items()}
         self.info: dict[str, dict] = {}
+        raw_blurbs: dict[str, str] = {}
         for studio in self.studios:
             site = si.clean_site_info(enrich.get(studio["place_id"]))
             week = si.parse_week(studio.get("hours"))
             specs = si.detect_specialties(studio, site, self.cat_ev.get(studio["place_id"], {}))
             feats = si.detect_features(studio)
+            blurb = copy.clean_website_description(site.get("description") or "", title=site.get("title") or "")
+            raw_blurbs[studio["place_id"]] = blurb
+            texts = [site.get("description") or ""]
+            texts.extend(copy.evidence_texts(evidence.get(studio["place_id"])))
             self.info[studio["place_id"]] = {
                 "site": site, "week": week, "specs": specs, "feats": feats,
                 "hours_attr": si.hours_attr(week),
                 "summary": si.summary(studio, specs, week, feats),
+                "prices": copy.extract_stated_prices(texts),
             }
+        blurb_counts: dict[str, int] = {}
+        for blurb in raw_blurbs.values():
+            if blurb:
+                blurb_counts[blurb] = blurb_counts.get(blurb, 0) + 1
+        for pid, blurb in raw_blurbs.items():
+            # Identical blurbs on three or more studios are franchise or template text.
+            if blurb and blurb_counts[blurb] >= 3:
+                blurb = ""
+            self.info[pid]["blurb"] = blurb
         # specialty sub-pages: 3+ studios in the city and not every studio in it
         self.city_specs: dict[str, dict[str, list[dict]]] = {}
         self.spec_pages: dict[str, dict[str, list[dict]]] = {}
@@ -276,6 +295,213 @@ class DirectoryMixin:
   <div class="chips">{"".join(items)}</div>
 </section>"""
 
+    def _bump(self, key: str, amount: int = 1) -> None:
+        stats = getattr(self, "content_stats", None)
+        if stats is None:
+            return
+        stats[key] = stats.get(key, 0) + amount
+
+    def _price_summary(self, studios: list[dict]) -> dict | None:
+        buckets: dict[str, list[tuple[int, dict]]] = {"session": [], "hourly": []}
+        for studio in studios:
+            prices = self.info[studio["place_id"]].get("prices") or {}
+            for kind in ("session", "hourly"):
+                amount = prices.get(kind)
+                if amount:
+                    buckets[kind].append((int(amount), studio))
+        kinds = [kind for kind in ("session", "hourly") if buckets[kind]]
+        if not kinds:
+            return None
+        kind = max(kinds, key=lambda item: (len(buckets[item]), item == "session"))
+        rows = sorted(buckets[kind], key=lambda row: (row[0], row[1]["name"].lower()))
+        low_amount, low_studio = rows[0]
+        high_amount, high_studio = rows[-1]
+        picked = [rows[0], rows[len(rows) // 2], rows[-1]]
+        examples = []
+        seen = set()
+        for amount, studio in picked:
+            if studio["place_id"] in seen:
+                continue
+            seen.add(studio["place_id"])
+            examples.append({"amount": amount, "name": studio["name"], "url": studio["url_path"]})
+        return {
+            "kind": kind, "n": len(rows),
+            "low_amount": low_amount, "low_name": low_studio["name"], "low_url": low_studio["url_path"],
+            "high_amount": high_amount, "high_name": high_studio["name"], "high_url": high_studio["url_path"],
+            "examples": examples,
+        }
+
+    def group_profile(self, city, studios: list[dict], focus_id: str | None) -> dict:
+        self.prepare_directory()
+        studios = list(studios)
+        rated = [studio for studio in studios if studio.get("rating") is not None and studio.get("review_count")]
+        review_total = sum(int(studio["review_count"]) for studio in rated)
+        weighted = (
+            sum(float(studio["rating"]) * int(studio["review_count"]) for studio in rated) / review_total
+            if review_total else 0
+        )
+        top = [{
+            "name": studio["name"], "url": studio["url_path"],
+            "rating": studio["rating"], "reviews": studio["review_count"],
+        } for studio in self.ranked(studios)[:3]]
+        spec_counts: Counter = Counter()
+        for studio in studios:
+            for spec_id in self.info[studio["place_id"]]["specs"]:
+                if spec_id != focus_id:
+                    spec_counts[spec_id] += 1
+        minimum = 1 if len(studios) < 20 else 3
+        specialties = []
+        for spec_id, count in spec_counts.most_common(8):
+            if count < minimum:
+                continue
+            url = None
+            if spec_id in (self.spec_pages.get(city.slug) or {}):
+                url = f"{city.path}{si.SPEC_BY_ID[spec_id][2]}/"
+            specialties.append((si.SPEC_BY_ID[spec_id][1], count, url))
+            if len(specialties) == 3:
+                break
+        weekend = evening = 0
+        usable = 0
+        for studio in studios:
+            info = self.info[studio["place_id"]]
+            if not info["hours_attr"]:
+                continue
+            usable += 1
+            flags = copy.hours_flags(info["week"])
+            weekend += int(flags["weekend"])
+            evening += int(flags["evening"])
+        neighborhoods: Counter = Counter()
+        zips = set()
+        for studio in studios:
+            if studio.get("postal_code"):
+                zips.add(studio["postal_code"])
+            area = (studio.get("neighborhood") or "").strip()
+            if area and area.lower() != city.name.lower():
+                neighborhoods[area] += 1
+        hood_min = 1 if len(studios) < 15 else 2
+        hoods = [(name, count) for name, count in neighborhoods.most_common(6) if count >= hood_min][:3]
+        return {
+            "name": city.name, "slug": city.slug, "count": len(studios), "city_count": city.count,
+            "focus_id": focus_id, "focus_phrase": copy.focus_phrase(focus_id) if focus_id else None,
+            "rated_count": len(rated), "review_total": review_total, "weighted_avg": weighted, "top": top,
+            "specialties": specialties, "with_hours": usable, "weekend": weekend, "evening": evening,
+            "booking": sum(1 for studio in studios if http_url(studio.get("booking_link"))),
+            "neighborhoods": hoods, "zip_count": len(zips),
+            "temporary": sum(1 for studio in studios if studio.get("business_status") == "CLOSED_TEMPORARILY"),
+            "price": self._price_summary(studios),
+        }
+
+    def comparison_rows(self, studios: list[dict]) -> list[dict]:
+        def sort_key(studio: dict):
+            score = self.rank_score(studio)
+            return (
+                studio.get("business_status") != "OPERATIONAL",
+                score == 0,
+                -score,
+                studio["name"].lower(),
+                studio["place_id"],
+            )
+        rows = []
+        for studio in sorted(studios, key=sort_key):
+            info = self.info[studio["place_id"]]
+            labels = [si.SPEC_BY_ID[key][1] for key in list(info["specs"])[:4]]
+            hours = si.hours_summary(info["week"]) if info["week"] else ""
+            rows.append({
+                "name": studio["name"],
+                "url": studio["url_path"],
+                "rating": studio.get("rating"),
+                "reviews": int(studio.get("review_count") or 0),
+                "specialties": ", ".join(labels),
+                "hours": hours,
+                "booking_url": http_url(studio.get("booking_link")) or "",
+                "closed": studio.get("business_status") == "CLOSED_TEMPORARILY",
+            })
+        return rows
+
+    def _rich_sections(self, city, studios: list[dict], focus_id: str | None, caption: str) -> tuple[str, str, list, str]:
+        profile = self.group_profile(city, studios, focus_id)
+        if profile.get("price"):
+            self._bump("price_mentions")
+        intro = copy.render_intro(profile) + copy.method_note()
+        faq = copy.render_faq(profile) + extra_faq_for(focus_id)
+        table = copy.comparison_table(self.comparison_rows(studios), caption)
+        meta = copy.render_meta(profile)
+        return intro, table, faq, meta
+
+    def glance_section(self, studio: dict, info: dict) -> str:
+        rows = []
+        rating = studio.get("rating")
+        reviews = int(studio.get("review_count") or 0)
+        if rating is not None and reviews:
+            noun = "review" if reviews == 1 else "reviews"
+            rows.append(("Rating", esc(f"{float(rating):.1f} from {comma(reviews)} Google {noun}")))
+        elif rating is not None:
+            rows.append(("Rating", esc(f"{float(rating):.1f} on Google")))
+        labels = [si.SPEC_BY_ID[key][1] for key in list(info["specs"])[:6]]
+        if labels:
+            rows.append(("Specialties", esc(", ".join(labels))))
+        if info["week"]:
+            flags = copy.hours_flags(info["week"])
+            hours = si.hours_summary(info["week"])
+            bits = []
+            if flags["weekend"]:
+                bits.append("open Saturday or Sunday")
+            if flags["evening"]:
+                bits.append("a weekday close at 6 PM or later")
+            text = ""
+            if bits:
+                highlight = "; ".join(bits)
+                highlight = highlight[:1].upper() + highlight[1:]
+                text = esc(highlight + ". ")
+            if hours:
+                text += esc(hours)
+            if text:
+                rows.append(("Hours", text))
+        booking = http_url(studio.get("booking_link"))
+        if booking:
+            self._bump("studio_booking_links")
+            rows.append((
+                "Booking",
+                f'<a href="{esc(booking)}" rel="nofollow noopener noreferrer" target="_blank">Book on the studio\'s scheduling page</a>',
+            ))
+        else:
+            rows.append(("Booking", '<a href="#book">Request a booking on this page</a>'))
+        area = (studio.get("neighborhood") or "").strip()
+        if area and area.lower() != (studio.get("city") or "").lower():
+            rows.append(("Area", esc(area)))
+        if studio.get("postal_code"):
+            rows.append(("ZIP", esc(studio["postal_code"])))
+        self._bump("studio_glance")
+        body = "".join(f"<dt>{esc(label)}</dt><dd>{value}</dd>" for label, value in rows)
+        return f'<section class="section-block" id="at-a-glance"><h2>At a glance</h2><dl class="facts glance">{body}</dl></section>'
+
+    def website_section(self, info: dict) -> str:
+        blurb = (info.get("blurb") or "").strip()
+        if not blurb or "fiverr" in blurb.lower() or "order now" in blurb.lower():
+            return ""
+        self._bump("studio_blurbs")
+        return (
+            '<section class="section-block" id="from-the-website"><h2>From the studio\'s website</h2>'
+            f'<blockquote class="site-quote">{esc(blurb)}</blockquote>'
+            '<p class="note">Quoted from the studio\'s public website and trimmed for length. '
+            "Phone numbers, email addresses, and links were removed. This is the studio's wording.</p></section>"
+        )
+
+    def studio_guide_line(self, studio: dict, city) -> str:
+        seen = set()
+        links = []
+        for spec_id in self.info[studio["place_id"]]["specs"]:
+            for guide in guides_for_page(city.slug, spec_id):
+                if guide["slug"] in seen:
+                    continue
+                if guide["kind"] == "specialty" and guide.get("city_slug") != city.slug:
+                    continue
+                seen.add(guide["slug"])
+                links.append(f'<a href="/blog/{esc(guide["slug"])}/">{esc(guide["short"])}</a>')
+        if not links:
+            return ""
+        return f'<p class="muted">Guides: {" · ".join(links)}</p>'
+
     def build_city(self, city) -> None:
         self.prepare_directory()
         studios = sorted(city.studios, key=lambda s: (
@@ -285,28 +511,52 @@ class DirectoryMixin:
         image = self.city_image(city)
         crumbs = [("Home", "/"), ("Texas", "/tx/"), (city.name, None)]
         noun = "photo studio" if city.count == 1 else "photo studios"
-        temporary = sum(1 for s in studios if s.get("business_status") == "CLOSED_TEMPORARILY")
-        closed_note = f' <span class="muted">{temporary} marked temporarily closed.</span>' if temporary else ""
-        rated = [s for s in studios if s.get("rating") is not None and s.get("review_count")]
-        facts = []
-        if rated:
-            top = rated[0]
-            facts.append(f'Top rated: <a href="{esc(top["url_path"])}">{esc(top["name"])}</a> ({float(top["rating"]):.1f} from {comma(int(top["review_count"]))} reviews).')
-        with_hours = sum(1 for s in studios if self.info[s["place_id"]]["hours_attr"])
+        rich_html = ""
+        faq_pairs = []
+        if copy.is_rich_city(city):
+            self._bump("rich_cities")
+            intro, table, faq_pairs, description = self._rich_sections(
+                city, studios, None,
+                f"All {comma(city.count)} photo studios in {city.name}, sorted by review-weighted score. Studios without reviews follow.",
+            )
+            lede = intro
+            rich_html = table + copy.faq_block(faq_pairs)
+        else:
+            temporary = sum(1 for studio in studios if studio.get("business_status") == "CLOSED_TEMPORARILY")
+            closed_note = f' <span class="muted">{temporary} marked temporarily closed.</span>' if temporary else ""
+            rated = [studio for studio in studios if studio.get("rating") is not None and studio.get("review_count")]
+            facts = []
+            if rated:
+                top = rated[0]
+                facts.append(
+                    f'Top rated: <a href="{esc(top["url_path"])}">{esc(top["name"])}</a> '
+                    f'({float(top["rating"]):.1f} from {comma(int(top["review_count"]))} '
+                    f'{"review" if int(top["review_count"]) == 1 else "reviews"}).'
+                )
+            with_hours = sum(1 for studio in studios if self.info[studio["place_id"]]["hours_attr"])
+            hour_verb = "lists" if with_hours == 1 else "list"
+            lede = (
+                f'<p class="lede">{comma(city.count)} {noun} in {esc(city.name)}.{closed_note}</p>'
+                f'<p class="muted">{" ".join(facts)} {comma(with_hours)} of {comma(city.count)} {hour_verb} opening hours.</p>'
+            )
+            description = (
+                f"{comma(city.count)} {noun} in {city.name}, Texas, with ratings, reviews, hours, "
+                "specialties, and a booking request. Filter to the studio you need."
+            )
         body = f"""<div class="wrap page-head head-split">
   <div class="head-copy">
     {self.crumbs(crumbs)}
     <p class="eyebrow"><a href="/tx/">Texas</a></p>
     <h1>Photo studios in {esc(city.name)}, Texas</h1>
     <hr class="rule">
-    <p class="lede">{comma(city.count)} {noun} in {esc(city.name)}.{closed_note}</p>
-    <p class="muted">{" ".join(facts)} {comma(with_hours)} of {comma(city.count)} list opening hours.</p>
+    {lede}
   </div>
   <figure class="featured"><img src="{esc(image["src"])}" alt="{esc(image["alt"])}" width="1200" height="630" fetchpriority="high" decoding="async"></figure>
 </div>
-<div class="wrap">{self.city_blog_callout(city)}</div>
+<div class="wrap">{self.city_blog_callout(city)}{self.guide_callout(city) if copy.is_rich_city(city) else ""}</div>
 {self.specialty_links(city)and '<div class="wrap">' + self.specialty_links(city) + '</div>'}
 {self.city_category_links(city)and '<div class="wrap">' + self.city_category_links(city) + '</div>'}
+<div class="wrap">{rich_html}</div>
 <section class="section" id="studios"><div class="wrap">
   <h2 class="visually-hidden">All {esc(city.name)} photo studios</h2>
   {self.filter_bar(city)}
@@ -329,11 +579,12 @@ class DirectoryMixin:
             "image": image["abs"],
         }
         title = f"Photo Studios in {city.name}, TX | PhotoStudiosTexas"
-        description = (f"{comma(city.count)} photo studios in {city.name}, Texas, with ratings, reviews, hours, "
-                       "specialties, and contact details. Filter to the exact studio you need.")
+        schemas = [self.breadcrumb_schema(crumbs, city.path), page, item_list]
+        if faq_pairs:
+            schemas.append(copy.faq_schema(faq_pairs))
         self.write_page(city.path, self.layout(
             title, description, city.path, body, "",
-            [self.breadcrumb_schema(crumbs, city.path), page, item_list], image=image, directory=True))
+            schemas, image=image, directory=True))
         for spec_id, members in (self.spec_pages.get(city.slug) or {}).items():
             self.build_specialty(city, spec_id, members)
 
@@ -360,22 +611,61 @@ class DirectoryMixin:
             if spec_id in self.spec_pages.get(other.slug, {}):
                 near.append(f'<a class="chip" href="{other.path}{slug}/">{esc(plural)} in {esc(other.name)}</a>')
         near_html = f'<section class="section"><h2>{esc(plural)} in nearby cities</h2><div class="chips">{"".join(near[:8])}</div></section>' if near else ""
-        rated = [s for s in members if s.get("rating") is not None and s.get("review_count")]
-        top = ""
-        if rated:
-            t = rated[0]
-            top = f' Top rated: <a href="{esc(t["url_path"])}">{esc(t["name"])}</a> ({float(t["rating"]):.1f} from {comma(int(t["review_count"]))} reviews).'
+        count = len(members)
+        city_noun = "photo studio" if city.count == 1 else "photo studios"
+        list_verb = "lists" if count == 1 else "list"
+        faq_pairs = []
+        rich_html = ""
+        guide_html = ""
+        if copy.is_rich_city(city):
+            self._bump("rich_specialties")
+            spec_noun = "studio" if count == 1 else "studios"
+            intro, table, faq_pairs, description = self._rich_sections(
+                city, members, spec_id,
+                f"All {comma(count)} {city.name} {spec_noun} with evidence for {label.lower()}, sorted by review-weighted score.",
+            )
+            lede = intro + (
+                f'<p class="muted">Evidence comes from each listing\'s Google categories, name, and website. '
+                f'<a href="{city.path}">See all {comma(city.count)} {esc(city.name)} {city_noun}</a>.'
+                f'{self.statewide_link(spec_id)}</p>'
+            )
+            rich_html = table + copy.faq_block(faq_pairs)
+            guide_html = self.guide_callout(city, spec_id)
+        else:
+            rated = [studio for studio in members if studio.get("rating") is not None and studio.get("review_count")]
+            top = ""
+            if rated:
+                leader = rated[0]
+                review_noun = "review" if int(leader["review_count"]) == 1 else "reviews"
+                top = (
+                    f' Top rated: <a href="{esc(leader["url_path"])}">{esc(leader["name"])}</a> '
+                    f'({float(leader["rating"]):.1f} from {comma(int(leader["review_count"]))} {review_noun}).'
+                )
+            lede = (
+                f'<p class="lede">{comma(count)} of {comma(city.count)} {esc(city.name)} {city_noun} {list_verb} '
+                f'{esc(label.lower())} in {"its" if count == 1 else "their"} details.{top}</p>'
+                f'<p class="muted">Matched from each listing\'s Google categories, name, and website. '
+                f'<a href="{city.path}">See all {comma(city.count)} {esc(city.name)} {city_noun}</a>.'
+                f'{self.statewide_link(spec_id)}</p>'
+            )
+            studio_word = "photo studio" if count == 1 else "photo studios"
+            that = "lists" if count == 1 else "list"
+            description = (
+                f"{comma(count)} {city.name}, Texas {studio_word} that {that} {label.lower()}, "
+                "with ratings, hours, and a booking request."
+            )
         body = f"""<div class="wrap page-head head-split">
   <div class="head-copy">
     {self.crumbs(crumbs)}
     <p class="eyebrow"><a href="{city.path}">{esc(city.name)}</a></p>
     <h1>{esc(heading)}</h1>
     <hr class="rule">
-    <p class="lede">{comma(len(members))} of {comma(city.count)} {esc(city.name)} photo studios list {esc(label.lower())} in their details.{top}</p>
-    <p class="muted">Matched from each listing's Google categories, name, and website. <a href="{city.path}">See all {comma(city.count)} {esc(city.name)} studios</a>.{self.statewide_link(spec_id)}</p>
+    {lede}
+    {guide_html}
   </div>
   <figure class="featured"><img src="{esc(image["src"])}" alt="{esc(image["alt"])}" width="1200" height="630" fetchpriority="high" decoding="async"></figure>
 </div>
+<div class="wrap">{rich_html}</div>
 <section class="section"><div class="wrap"><div class="card-grid" id="studio-grid">{cards}</div></div></section>
 <div class="wrap">{sibling_html}{near_html}<p><a href="{city.path}">All photo studios in {esc(city.name)}</a></p>{self.cta()}</div>"""
         item_list = {
@@ -385,9 +675,11 @@ class DirectoryMixin:
                                 for i, s in enumerate(members, start=1)],
         }
         title = f"{heading} | PhotoStudiosTexas"
-        description = f"{comma(len(members))} {city.name}, Texas photo studios that list {label.lower()}, with ratings, hours, and contact details."
+        schemas = [self.breadcrumb_schema(crumbs, path), item_list]
+        if faq_pairs:
+            schemas.append(copy.faq_schema(faq_pairs))
         self.write_page(path, self.layout(title, description, path, body, "",
-                                          [self.breadcrumb_schema(crumbs, path), item_list], image=image, directory=True))
+                                          schemas, image=image, directory=True))
 
     # ------------------------------------------------------------ studio page
     def hours_section(self, studio: dict, info: dict) -> str:
@@ -446,11 +738,6 @@ class DirectoryMixin:
         if subtypes:
             chips = "".join(f'<span class="tag">{esc(s)}</span>' for s in subtypes)
             parts.append(f'<h3>Listed as</h3><div class="tags tags-lg">{chips}</div>')
-        website_desc = (info["site"] or {}).get("description") or ""
-        if scrub_contact(website_desc) != website_desc.strip():
-            website_desc = ""  # carries a phone, email or web address: leave it out entirely
-        if website_desc:
-            parts.append(f'<h3>From the studio\'s website</h3><blockquote class="site-quote">{esc(website_desc[:320].rstrip())}{"…" if len(website_desc) > 320 else ""}</blockquote>')
         if studio.get("description"):
             if scrub_contact(studio["description"]) == studio["description"].strip():
                 parts.append(f'<p>{esc(studio["description"])}</p>')
@@ -506,8 +793,16 @@ class DirectoryMixin:
 <p class="note"><a href="{big}" rel="noopener noreferrer" target="_blank">View larger map</a> · Map data © OpenStreetMap contributors</p></section>"""
 
     def actions_html(self, studio: dict) -> str:
-        # No studio phone, website, booking or social links are published: Book Now is the only action.
-        return f'<div class="actions"><a class="btn btn-orange" href="#book">{CTA_LABEL}</a></div>'
+        # Phone, email, homepage, and social links stay unpublished. A booking link from the
+        # listing is the one outbound URL, next to the request form.
+        booking = http_url(studio.get("booking_link"))
+        extra = ""
+        if booking:
+            extra = (
+                f'<a class="btn" href="{esc(booking)}" rel="nofollow noopener noreferrer" target="_blank">'
+                "Book on their site</a>"
+            )
+        return f'<div class="actions"><a class="btn btn-orange" href="#book">{CTA_LABEL}</a>{extra}</div>'
 
     def facts_html(self, studio: dict) -> str:
         info = self.info[studio["place_id"]]
@@ -544,7 +839,7 @@ class DirectoryMixin:
             if spec_id in pages:
                 plural = si.SPEC_BY_ID[spec_id][3]
                 more = f'<p><a href="{city.path}{si.SPEC_BY_ID[spec_id][2]}/">All {esc(plural.lower())} in {esc(city.name)} ({len(pages[spec_id])})</a></p>'
-            blocks.append(f'<div><h3>More {esc(label.lower())} studios in {esc(city.name)}</h3><ul class="plain-list">{items}</ul>{more}</div>')
+            blocks.append(f'<div><h3>More {esc(city.name)} studios for {esc(label.lower())}</h3><ul class="plain-list">{items}</ul>{more}</div>')
         near = sorted((s for s in city.studios if s["place_id"] != studio["place_id"]),
                       key=lambda s: haversine(studio["latitude"], studio["longitude"], s["latitude"], s["longitude"]))[:4]
         near_cards = ""
@@ -637,6 +932,9 @@ class DirectoryMixin:
       {rating_line}
       {self.chips_html(studio, limit=8)}
       {self.actions_html(studio)}
+      {self.glance_section(studio, info)}
+      {self.website_section(info)}
+      {self.studio_guide_line(studio, city)}
       <p class="summary">{esc(info["summary"])}</p>
       {self.services_section(studio, city, info)}
       {self.studio_lead_section(studio, city)}

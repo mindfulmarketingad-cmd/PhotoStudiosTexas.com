@@ -100,6 +100,13 @@ a.tag-link:hover { background: var(--orange); color: var(--black); }
 .section-block h3 { margin: 1rem 0 0.2rem; font-size: 1.02rem; }
 .note { color: var(--muted); font-size: 0.84rem; margin: 0.4rem 0 0; }
 .site-quote { margin: 0.4rem 0 0; padding: 0.4rem 0 0.4rem 1rem; border-left: 4px solid var(--orange); color: var(--ink); }
+.glance { max-width: 42rem; background: var(--sand, #f6f1ea); padding: 0.9rem 1rem; }
+.compare-table td { vertical-align: top; }
+.compare-table td:nth-child(2),
+.compare-table td:nth-child(3),
+.compare-table td:nth-child(6) { white-space: nowrap; }
+.blog-item.blog-item-text { grid-template-columns: 1fr; }
+.blog-callout .chips { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.45rem; }
 .hours-table { width: 100%; max-width: 30rem; border-collapse: collapse; }
 .hours-table th, .hours-table td { text-align: left; padding: 0.4rem 0.5rem; border-bottom: 1px solid var(--line); font-weight: 400; }
 .hours-table th { font-weight: 600; width: 9rem; }

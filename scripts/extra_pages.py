@@ -377,10 +377,17 @@ class ExtrasMixin:
   <p class="eyebrow">Blog</p>
   <h1>Photo studio guides for Texas cities</h1>
   <hr class="rule">
-  <p class="lede">Ranked lists of the best photo studios in every Texas city with at least {BLOG_MIN_STUDIOS} studios in our directory: {comma(len(cities))} guides so far. Each guide uses the same open formula, blending Google rating with review count, and links to the full city directory.</p>
+  <p class="lede">Practical guides for choosing a studio, plus ranked lists for every Texas city with at least {BLOG_MIN_STUDIOS} studios in the directory ({comma(len(cities))} city rankings). Rankings use one published formula that blends Google rating with review count.</p>
   <p class="muted">Looking for a smaller town? <a href="/cities/">Browse all {comma(len(self.cities))} cities</a>. Need your photos finished? See our <a href="/services/">photo services</a> or try the <a href="/tools/">free photo tools</a>.</p>
 </div>
-<section class="section"><div class="wrap"><div class="card-grid">{"".join(cards)}</div></div></section>
+<section class="section"><div class="wrap">
+  <h2>Planning guides</h2>
+  <div class="card-grid">{self.guide_hub_cards()}</div>
+</div></section>
+<section class="section"><div class="wrap">
+  <h2>Ranked city lists</h2>
+  <div class="card-grid">{"".join(cards)}</div>
+</div></section>
 <div class="wrap">{self.cta()}</div>"""
         blog_schema = {
             "@context": "https://schema.org", "@type": "Blog", "name": "PhotoStudiosTexas.com Blog",
@@ -579,6 +586,9 @@ class ExtrasMixin:
         lines += ["", "## Free tools (run in the browser, nothing uploaded)"]
         for tool in TOOLS:
             lines.append(f"- [{tool['name']}]({self.abs_url('/tools/' + tool['slug'] + '/')}): {tool['blurb']}")
+        lines += ["", "## Planning guides"]
+        for guide in self.guide_sitemap_entries():
+            lines.append(f"- [{guide[1]}]({self.abs_url(guide[0])})")
         lines += ["", "## City guides",
                   f"Ranking: score = (reviews x rating + {PRIOR_REVIEWS} x {self._state_mean():.2f}) / (reviews + {PRIOR_REVIEWS}); open, reviewed studios only."]
         for city in self.blog_cities:

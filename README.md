@@ -151,7 +151,7 @@ vercel.json               build command and dist output
 
 ## Listing data on each page
 
-- Hours, rating breakdown, amenities (Google "about" attributes), booking link, photos count, verified flag, neighborhood, and time zone come straight from the export.
+- Hours, rating breakdown, amenities (Google "about" attributes), the booking link when the listing has one, photos count, verified flag, neighborhood, and time zone come straight from the export. Phone numbers, email addresses, and website homepages are not published.
 - Specialties are inferred from Google listing categories, the business name, topics customers mention, the booking link, and the studio's own homepage text. Pages label them "based on listing details". Nothing is added when no field supports it.
 - The export has no review text, only the rating, count, per-star counts, and a few review topics. Pages link to Google for the actual reviews.
 - Specialty pages (`/tx/<city>/<specialty>/`) exist only where 3 or more studios in a city share the specialty and the specialty is not every studio in the city.
@@ -178,4 +178,4 @@ Every specialty the directory uses (the named categories (including natural ligh
 
 ## Book Now lead form
 
-Studio phone numbers, emails, websites, booking and social links are not published. Every studio page, the homepage and every listing card use a **Book Now** form that posts to `api/lead.js`. It inserts a row into the shared general `leads` table in Supabase (the same table lakelandconcretecontractors.org uses; this site's rows have `page_url = photostudiostexas.com`) and emails the owner through Resend. Vercel env: `LEADS_SUPABASE_SERVICE_ROLE_KEY` (service role key of that Supabase project, server only), optional `LEADS_SUPABASE_URL`. Never commit keys.
+Studio phone numbers, emails, website homepages, and social links are not published. A booking link is shown when the Google listing has one. Every studio page, the homepage, and every listing card also use a **Book Now** form that posts to `api/lead.js`. It inserts a row into the shared general `leads` table in Supabase (the same table lakelandconcretecontractors.org uses; this site's rows have `page_url = photostudiostexas.com`) and emails the owner through Resend. Vercel env: `LEADS_SUPABASE_SERVICE_ROLE_KEY` (service role key of that Supabase project, server only), optional `LEADS_SUPABASE_URL`. Never commit keys.
