@@ -16,8 +16,15 @@ module.exports = async function handler(req, res) {
   if (String(body.website_url || "").trim()) return json(res, 200, { ok: true });
   const email = normalizeEmail(body.email);
   if (!validEmail(email)) return json(res, 400, { ok: false, error: "Enter a valid email address." });
-  const ipLimit = await rateLimit(`lead-ip:${clientIp(req)}`, 12, 60 * 60 * 1000);
-  const emailLimit = await rateLimit(`lead-email:${email}`, 8, 60 * 60 * 1000);
+  let ipLimit;
+  let emailLimit;
+  try {
+    ipLimit = await rateLimit(`lead-ip:${clientIp(req)}`, 12, 60 * 60 * 1000);
+    emailLimit = await rateLimit(`lead-email:${email}`, 8, 60 * 60 * 1000);
+  } catch (error) {
+    console.error("pet lead store", error);
+    return json(res, 503, { ok: false, error: "We could not save that email yet. Try again in a moment." });
+  }
   if (!ipLimit.ok || !emailLimit.ok) {
     return json(res, 429, { ok: false, error: "Too many tries. Wait a bit and try again." });
   }
