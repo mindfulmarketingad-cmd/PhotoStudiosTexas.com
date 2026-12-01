@@ -514,6 +514,8 @@ class Site(DirectoryMixin, CategoryMixin, ExtrasMixin, TrustMixin, LeadMixin):
         return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9332749804326149" crossorigin="anonymous"></script>
+<meta name="google-adsense-account" content="ca-pub-9332749804326149">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-4F7YLXF581"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
@@ -1163,6 +1165,7 @@ class Site(DirectoryMixin, CategoryMixin, ExtrasMixin, TrustMixin, LeadMixin):
         shutil.copyfile(BRAND / "logo-dark.svg", assets / "logo-dark.svg")
         for name in ROOT_ASSETS:
             shutil.copyfile(BRAND / name, DIST / name)
+        shutil.copyfile(ROOT / "ads.txt", DIST / "ads.txt")
         self.copy_image_dir(EXAMPLES_DIR, DIST / "images" / "retouching")
         self.copy_image_dir(HERO_DIR, DIST / "images" / "hero")
 
