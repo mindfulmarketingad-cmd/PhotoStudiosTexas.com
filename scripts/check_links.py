@@ -522,7 +522,11 @@ def main() -> int:
             break
 
     # --- no studio contact information anywhere; Book Now lead form instead ---
-    allowed_hosts = {"photostudiostexas.com", "www.openstreetmap.org", "unsplash.com"}
+    allowed_hosts = {
+        "photostudiostexas.com", "www.openstreetmap.org", "unsplash.com",
+        # Privacy policy cites Google Analytics' own policy and opt-out add-on.
+        "policies.google.com", "tools.google.com",
+    }
     contact_email = str(CONFIG.get("CONTACT_EMAIL") or "").strip().lower()
     svc_prices = {str(x.get("priceDisplay") or "").strip() for x in services if str(x.get("priceDisplay") or "").startswith("$")}
     for path, page in pages.items():

@@ -45,8 +45,9 @@ CATEGORIES = [
     ("restoration", "photo-restoration-studios", "Photo restoration", "Photo Restoration Studios in Texas", "photo restoration studios"),
     ("classes", "photography-classes", "Classes & workshops", "Photography Classes in Texas", "photography classes"),
     ("models", "model-portfolio-studios", "Model portfolios", "Model Portfolio Studios in Texas", "model portfolio studios"),
+    ("self-photo", "self-photo-studios", "Self photo", "Self Photo Studios in Texas", "self photo studios"),
 ]
-NAMED_CITY_IDS = ("portraits", "family", "headshots", "weddings", "prom", "maternity", "christmas", "graduation", "natural-light", "prop-rental", "couples", "pets")
+NAMED_CITY_IDS = ("portraits", "family", "headshots", "weddings", "prom", "maternity", "christmas", "graduation", "natural-light", "prop-rental", "couples", "pets", "self-photo")
 
 CAT_BY_ID = {c[0]: c for c in CATEGORIES}
 CAT_IDS = [c[0] for c in CATEGORIES]
@@ -205,6 +206,19 @@ SHORT = {
         r"|\bcouples?\s*(?:,|&|and|\||/)\s*(?:engagements?|families|weddings?|portraits?|maternity|seniors?|newborns?)"
         r"|\b(?:engagements?|families|weddings?|portraits?|maternity|seniors?|newborns?)\s*(?:,|&|and|\||/)\s*(?:and\s+)?couples?\b",
         re.I),
+    # Customer takes the photo: self portrait / selfie / self-serve studio, not a photographer rental.
+    "self-photo": re.compile(
+        r"\bself[- ]photo\s+studios?\b"
+        r"|\bself[- ]portraits?\s+(?:photo\s+)?(?:studios?|sessions?|photography)\b"
+        r"|\bselfie\s+(?:studios?|museums?)\b"
+        r"|\bself[- ]shoots?\s+studios?\b"
+        r"|\bself[- ]capture\s+(?:photo(?:graphy)?\s+)?studios?\b"
+        r"|\bself[- ](?:serve|service)\s+(?:headshot|portrait|photography)\s+studios?\b"
+        r"|\bself[- ](?:serve|service)\s+photo(?:\s+and\s+[a-z]+)?\s+studios?\b"
+        r"|\bself[- ](?:serve|service)\s+photography\s+experience\b"
+        r"|\bself\s+studios?\b"
+        r"|\bremote\s+shutters?\b",
+        re.I),
 }
 
 
@@ -237,6 +251,7 @@ BODY = {
     "natural-light": SHORT["natural-light"],
     "prop-rental": SHORT["prop-rental"],
     "couples": SHORT["couples"],
+    "self-photo": SHORT["self-photo"],
 }
 BODY_CTX = {
     "portraits": re.compile(r"photograph|photos?\b|session|studio|specializ|offer|capture|shoot|book|packages?|sittings?", re.I),
@@ -266,6 +281,7 @@ BODY_CTX = {
     "natural-light": re.compile(r"photo|portrait|session|shoot|studio|space|room|light|window|photography|photographer", re.I),
     "prop-rental": re.compile(r"rent|rental|prop|backdrop|set|equipment|library|camera|grip|lighting", re.I),
     "couples": re.compile(r"photo|portrait|session|shoot|picture|studio|photography|photographer|engagement|anniversary|proposal|couple", re.I),
+    "self-photo": re.compile(r"photo|portrait|studio|selfie|session|shutter|capture|headshot", re.I),
 }
 
 # Exclusions applied to any matched text.
@@ -370,6 +386,16 @@ EXCLUDE = {
         r"|anniversary\s+(?:sale|discount|party|dinner|celebration(?!\s+session))"
         r"|business proposal",
         re.I),
+    # Same sentence is a photographer rental, a school picture day, or a portrait sitting — not a self photo studio.
+    "self-photo": re.compile(
+        r"\bthis\s+self[- ]portrait\b"
+        r"|\bcreative\s+self[- ]portraits?\b"
+        r"|\bpicture\s+day\b"
+        r"|\b(?:for\s+rent|studio\s+rentals?|hourly\s+rentals?|memberships?\s+for\s+photographers)\b"
+        r"|\bcyclorama\b|\bgodox\b|\bstrobes?\b|\bseamless\s+backdrops?\b"
+        r"|\bself[- ]service\s+(?:editing|booth)\b"
+        r"|\bditch the selfie\b|\bphone\s+selfie\b",
+        re.I),
 }
 
 
@@ -416,9 +442,9 @@ def _short_hit(cat: str, text: str) -> str | None:
 def _body_hit(cat: str, text: str) -> str | None:
     if not text or EXCLUDE[cat].search(text):
         return None
-    if cat in {"natural-light", "prop-rental"}:
-        # The phrase itself is the offering (a "natural light studio" sentence need not also
-        # say "we offer"). Still drop testimonials and review blurbs.
+    if cat in {"natural-light", "prop-rental", "self-photo"}:
+        # The phrase itself is the offering (a "natural light studio" or "self portrait studio"
+        # sentence need not also say "we offer"). Still drop testimonials and review blurbs.
         if re.search(r"testimonial|reviews?\b|thank you|thanks|worked with|hired|recommend|"
                      r"\bmy (?:husband|wife|daughter|son|mom|dad|sister|brother|friend|fianc)", text, re.I):
             return None
@@ -556,7 +582,7 @@ def generate_category_evidence(studio: dict, enrich: dict | None, evidence: dict
 
     if rental_like(studio, enrich, evidence):
         for cat in list(found):
-            if cat in {"rental", "natural-light", "prop-rental"}:
+            if cat in {"rental", "natural-light", "prop-rental", "self-photo"}:
                 continue
             kept = [i for i in found[cat] if i["source"] in {"listing categories", "business name"}]
             if kept:
@@ -566,7 +592,7 @@ def generate_category_evidence(studio: dict, enrich: dict | None, evidence: dict
     # A venue, planner, boutique or clinic is not a photographer: keep only explicit photo-service evidence.
     if not photographer_like(studio):
         for cat in list(found):
-            if cat in {"natural-light", "prop-rental", "rental"}:
+            if cat in {"natural-light", "prop-rental", "rental", "self-photo"}:
                 continue
             kept = [i for i in found[cat]
                     if i["source"] == "listing categories"

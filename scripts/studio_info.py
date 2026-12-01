@@ -227,6 +227,8 @@ SPECIALTIES = [
      {"photography class", "photography school"}, r"\bclasses\b|workshops?|photography (class|school|course|lessons?)|\bmentor"),
     ("models", "Model portfolios", "model-portfolios", "Model portfolio photographers",
      {"model portfolio studio"}, r"model portfolio|\bmodeling\b|comp card|model photo"),
+    ("self-photo", "Self photo", "self-photo-studios", "Self photo studios",
+     set(), r"$^"),
 ]
 SPEC_BY_ID = {item[0]: item for item in SPECIALTIES}
 _SPEC_RE = {item[0]: re.compile(item[5], re.I) for item in SPECIALTIES}
@@ -264,7 +266,7 @@ def clean_site_info(info: dict | None) -> dict:
 
 # Specialties that are also statewide category pages. Their evidence comes only from
 # data/category-evidence.json (see scripts/categories.py): strict, word-bounded, per-source.
-STRICT_IDS = ("portraits", "family", "headshots", "weddings", "prom", "maternity", "christmas", "graduation", "natural-light", "prop-rental", "couples", "newborn", "seniors", "quinceanera", "boudoir", "commercial", "real-estate", "events", "pets", "passport", "rental", "video", "drone", "photo-booth", "restoration", "classes", "models")
+STRICT_IDS = ("portraits", "family", "headshots", "weddings", "prom", "maternity", "christmas", "graduation", "natural-light", "prop-rental", "couples", "newborn", "seniors", "quinceanera", "boudoir", "commercial", "real-estate", "events", "pets", "passport", "rental", "video", "drone", "photo-booth", "restoration", "classes", "models", "self-photo")
 STRICT_SOURCE = {
     "listing categories": "listing categories", "business name": "business name",
     "listing description": "listing description", "booking page": "booking page",
