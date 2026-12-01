@@ -1,9 +1,9 @@
 """Book Now lead form for PhotoStudiosTexas.com (studio pages, homepage, listing-card CTA).
 
 Mixed into build.Site. Stdlib only. Posts to /api/lead/ (api/lead.js), which stores the
-lead in the shared general leads Supabase table and emails the owner. The listing's own
-contact details (phone, email, website, booking and social links) are never published;
-this form is the only way to reach a studio from this site.
+lead in the shared general leads Supabase table and emails the owner. Phone numbers,
+email addresses, website homepages, and social profiles are not published. A studio's
+booking link is shown when the listing has one. The form remains on every studio page.
 """
 
 from __future__ import annotations

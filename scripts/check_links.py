@@ -521,7 +521,19 @@ def main() -> int:
                 continue
             break
 
-    # --- no studio contact information anywhere; Book Now lead form instead ---
+    # Phone, email, and studio homepages stay unpublished. Booking URLs from the
+    # listing data are the only extra outbound links.
+    def _norm_url(value: str) -> str:
+        cleaned = unescape(value).strip().split("#", 1)[0]
+        if cleaned.endswith("/"):
+            cleaned = cleaned[:-1]
+        return cleaned.lower()
+
+    booking_urls = set()
+    for studio in data["studios"]:
+        booking = str(studio.get("booking_link") or "").strip()
+        if booking.lower().startswith(("http://", "https://")):
+            booking_urls.add(_norm_url(booking))
     allowed_hosts = {
         "photostudiostexas.com", "www.openstreetmap.org", "unsplash.com",
         # Privacy policy cites Google Analytics' own policy and opt-out add-on.
@@ -536,12 +548,18 @@ def main() -> int:
         for addr in re.findall(r'href=["\']mailto:([^"\'?]+)', text, re.I):
             if not contact_email or addr.strip().lower() != contact_email:
                 errors.append(f"{path} has a mailto: link that is not the site contact email: {addr}")
-        for host in set(re.findall(r'href=["\']https?://([^/"\'?#]+)', text, re.I)):
-            if host.lower() in allowed_hosts:
+        for href in re.findall(r'href=["\'](https?://[^"\']+)["\']', text, re.I):
+            host = re.match(r"https?://([^/\"'?#]+)", href, re.I)
+            if not host:
                 continue
-            if host.lower() == "buy.stripe.com" and path.startswith("/services/"):
+            host_name = host.group(1).lower()
+            if host_name in allowed_hosts:
                 continue
-            errors.append(f"{path} links to an external site: {host}")
+            if host_name == "buy.stripe.com" and path.startswith("/services/"):
+                continue
+            if _norm_url(href) in booking_urls:
+                continue
+            errors.append(f"{path} links to an external site: {host_name}")
         for key in ('"telephone"', '"sameAs"', '"hasMap"', '"ReserveAction"'):
             if key in text:
                 errors.append(f"{path} schema still has {key}")

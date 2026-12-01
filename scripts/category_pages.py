@@ -422,6 +422,7 @@ class CategoryMixin:
     <hr class="rule">
     <p class="lede">{comma(n)} {esc(noun_cap)} across {comma(cities)} Texas {"city" if cities == 1 else "cities"}.{top}</p>
     <p class="muted">{esc(INTRO[cid])}</p>
+    {self.category_guide_html(cid)}
   </div>
   <figure class="featured"><img src="{esc(image["src"])}" alt="{esc(image["alt"])}" width="1200" height="630" fetchpriority="high" decoding="async"></figure>
 </div>

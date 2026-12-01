@@ -21,6 +21,7 @@ import studio_info as si
 from category_pages import CategoryMixin
 from directory_pages import DirectoryMixin
 from extra_pages import TOOLS, ExtrasMixin
+from guides import GuidesMixin
 from lead_form import LeadMixin
 from trust_pages import LEGAL_LINKS, TrustMixin
 
@@ -236,7 +237,7 @@ class City:
         return len(self.studios)
 
 
-class Site(DirectoryMixin, CategoryMixin, ExtrasMixin, TrustMixin, LeadMixin):
+class Site(DirectoryMixin, CategoryMixin, ExtrasMixin, GuidesMixin, TrustMixin, LeadMixin):
     def __init__(self):
         payload = load_json(DATA_PATH)
         self.config = load_json(CONFIG_PATH)
@@ -259,6 +260,15 @@ class Site(DirectoryMixin, CategoryMixin, ExtrasMixin, TrustMixin, LeadMixin):
         self.primary_service = self.services[0]
         self.pages: list[tuple[str, str]] = []
         self.year = 2026
+        self.content_stats = {
+            "rich_cities": 0,
+            "rich_specialties": 0,
+            "studio_blurbs": 0,
+            "studio_booking_links": 0,
+            "studio_glance": 0,
+            "guides": 0,
+            "price_mentions": 0,
+        }
 
     def _nearby(self, limit: int) -> dict[str, list[tuple[float, City]]]:
         found = {}
@@ -655,6 +665,7 @@ class Site(DirectoryMixin, CategoryMixin, ExtrasMixin, TrustMixin, LeadMixin):
   </div>
   <div class="card-grid" id="near-grid">{featured}</div>
 </div></section>
+{self.home_guide_section()}
 <section class="section"><div class="wrap">
   <div class="section-head"><h2>Best photo studios by city</h2><a href="/blog/">All city guides</a></div>
   <div class="chips">{blog_chips}</div>
@@ -1018,6 +1029,7 @@ class Site(DirectoryMixin, CategoryMixin, ExtrasMixin, TrustMixin, LeadMixin):
             for service in self.services
         )
         static.append(("/blog/", "Blog"))
+        static.extend(self.guide_sitemap_entries())
         static.extend((self.blog_path(city), self.blog_title(city)) for city in self.blog_cities)
         static.append(("/tools/", "Free photo tools"))
         static.extend((f"/tools/{tool['slug']}/", tool["name"]) for tool in TOOLS)
@@ -1181,6 +1193,7 @@ class Site(DirectoryMixin, CategoryMixin, ExtrasMixin, TrustMixin, LeadMixin):
         self.build_studios()
         self.build_categories()
         self.build_blog()
+        self.build_guides()
         self.build_tools()
         self.build_legal()
         self.build_claim_pages()
@@ -1190,9 +1203,20 @@ class Site(DirectoryMixin, CategoryMixin, ExtrasMixin, TrustMixin, LeadMixin):
         self.write_runtime_assets()
         self.write_geo_index()
         self.write_llms()
+        stats = self.content_stats
         print(
             f"Built {len(self.pages)} indexable pages "
             f"({len(self.cities)} cities, {len(self.studios)} studios) in {DIST}"
+        )
+        print(
+            "Content: "
+            f"{stats['rich_cities']} city hubs with data-driven intros, "
+            f"{stats['rich_specialties']} specialty pages, "
+            f"{stats['studio_blurbs']} studio pages with a website description, "
+            f"{stats['studio_booking_links']} studio pages with a booking link, "
+            f"{stats['studio_glance']} studio pages with an at-a-glance block, "
+            f"{stats['guides']} guides, "
+            f"{stats['price_mentions']} pages that cite a published price."
         )
 
 
