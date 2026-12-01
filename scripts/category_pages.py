@@ -142,6 +142,46 @@ INTRO = {
         "Model portfolio photographers create comp cards and modeling portfolios. "
         "Every studio below has evidence it offers model portfolio photography."
     ),
+    "self-photo": (
+        "Self photo studios, self portrait studios, and selfie studios are spaces where you take your own photos, "
+        "often with a remote shutter, a timer, or a mirror camera. "
+        "Every studio below has explicit evidence in its name, its Google listing, or its own website — "
+        "phrases such as self photo studio, self portrait studio, selfie studio, self-serve studio, or remote shutter. "
+        "A school picture day, a photographer who only mentions selfies, or a room rented to photographers does not count."
+    ),
+}
+FAQ = {
+    "self-photo": [
+        (
+            "What is a self photo studio?",
+            "A self photo studio, also called a self portrait studio or selfie studio, is a space where you take your own photos. "
+            "The studio sets up lighting, backdrops, and a remote shutter, timer, or mirror camera so you can shoot without a photographer in the room.",
+        ),
+        (
+            "How do I find a self photo studio near me in Texas?",
+            "Use the city filter on this page, or open a city below. A city page exists only when that city has at least one studio with evidence it offers self photos. Each card links to that studio’s page.",
+        ),
+        (
+            "How is a self portrait studio different from renting a photo studio?",
+            "A studio rental is a room a photographer books for their own clients. A self portrait studio is set up for the customer to be in the photos. "
+            "Some businesses do both. A studio is listed here only when its name, listing, or website says it is a self photo, self portrait, selfie, or self-serve studio.",
+        ),
+        (
+            "Do these studios include a photographer?",
+            "The studios on this page advertise self-serve or self-portrait sessions, where you take the photos. A few also rent the space to photographers. Confirm what is included before you book.",
+        ),
+        (
+            "Why are some selfie businesses not listed?",
+            "A listing is included only with explicit evidence, such as “self photo studio,” “self portrait studio,” “selfie studio,” “self-serve studio,” or “remote shutter.” "
+            "A school picture day, a passing mention of selfies, or a photographer rental with no self-portrait service does not count.",
+        ),
+    ],
+}
+SEO = {
+    "self-photo": {
+        "title": "Self Photo Studio Near Me in Texas | Self Portrait Studios",
+        "description": "Find a self photo studio near you in Texas. Self portrait studios, selfie studios, and self-serve spaces where you take your own photos.",
+    },
 }
 SOURCE_GROUP = {
     "listing categories": "Google category", "business name": "name", "listing description": "listing description",
@@ -366,6 +406,14 @@ class CategoryMixin:
   <p>A studio appears here only if there is real evidence it offers this service. We check its Google listing categories, its business name, its listing description, and the text on its own website (title, descriptions, headings, menu links, and service pages). A generic &ldquo;photographer&rdquo; listing with no mention of the service is not enough, and phrases that merely look similar (for example &ldquo;family-owned&rdquo; or &ldquo;wedding venue&rdquo;) do not count.</p>
   <p class="muted">Strongest evidence for the {comma(n)} {esc(noun_cap)} listed: {esc(basis)}. Each card shows the evidence type. Details can change, so confirm services with the studio before booking.</p>
 </section>"""
+        faq = FAQ.get(cid) or []
+        faq_html = ""
+        if faq:
+            faq_items = "".join(f"<dt>{esc(q)}</dt><dd>{esc(a)}</dd>" for q, a in faq)
+            faq_html = f"""<section class="section" id="faq">
+  <h2>Frequently asked questions</h2>
+  <dl class="faq">{faq_items}</dl>
+</section>"""
         body = f"""<div class="wrap page-head head-split">
   <div class="head-copy">
     {self.crumbs(crumbs)}
@@ -387,7 +435,7 @@ class CategoryMixin:
   <div class="card-grid" id="studio-grid" data-category="{esc(cid)}">{cards}</div>
   <p class="no-results" id="no-results" hidden>No studios match those filters. <button type="button" class="link-btn" id="f-reset-2">Reset filters</button></p>
 </div></section>
-<div class="wrap">{method}{sib_html}{self.cta()}</div>"""
+<div class="wrap">{method}{faq_html}{sib_html}{self.cta()}</div>"""
         item_list = {
             "@context": "https://schema.org", "@type": "ItemList",
             "name": c["h1"], "numberOfItems": n,
@@ -400,11 +448,19 @@ class CategoryMixin:
             "primaryImageOfPage": {"@type": "ImageObject", "url": image["abs"], "width": 1200, "height": 630, "caption": image["alt"]},
             "image": image["abs"],
         }
-        title = f'{c["h1"]} | PhotoStudiosTexas'
-        description = (f'{comma(n)} {c["noun"]} in {comma(cities)} Texas cities, each with real evidence it offers the service. '
-                       "Compare ratings, reviews, and hours, then request a booking.")
+        seo = SEO.get(cid) or {}
+        title = seo.get("title") or f'{c["h1"]} | PhotoStudiosTexas'
+        description = seo.get("description") or (
+            f'{comma(n)} {c["noun"]} in {comma(cities)} Texas cities, each with real evidence it offers the service. '
+            "Compare ratings, reviews, and hours, then request a booking.")
+        schemas = [self.breadcrumb_schema(crumbs, path), page, item_list]
+        if faq:
+            schemas.append({
+                "@context": "https://schema.org", "@type": "FAQPage",
+                "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq],
+            })
         self.write_page(path, self.layout(title, description, path, body, "categories",
-                                          [self.breadcrumb_schema(crumbs, path), page, item_list], image=image, directory=True))
+                                          schemas, image=image, directory=True))
 
     def build_categories_hub(self) -> None:
         path = "/categories/"

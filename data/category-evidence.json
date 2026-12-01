@@ -27,7 +27,8 @@
   "photo-booth": 48,
   "restoration": 30,
   "classes": 43,
-  "models": 33
+  "models": 33,
+  "self-photo": 26
  },
  "studios": {
   "ChIJzyFd3BeOVoYRU85dyVTC2cA": {
@@ -1342,6 +1343,20 @@
    "name": "Clickit Self-photo Studio",
    "city": "Arlington",
    "categories": {
+    "self-photo": [
+     {
+      "source": "business name",
+      "text": "Clickit Self-photo Studio"
+     },
+     {
+      "source": "website heading",
+      "text": "PRO Self Portrait Studio"
+     },
+     {
+      "source": "website text",
+      "text": "Book Your Perfect Photo Session Today 0 Skip to Content Book appointment Open Menu Close Menu Book appointment Open Menu Close Menu PRO Self Portrait Studio Where moments turn into memories."
+     }
+    ],
     "rental": [
      {
       "source": "website heading",
@@ -3122,6 +3137,26 @@
     ]
    }
   },
+  "ChIJqx3XZq1LW4YRUyW66jQZmew": {
+   "name": "LILOPHOTO",
+   "city": "Austin",
+   "categories": {
+    "self-photo": [
+     {
+      "source": "website description",
+      "text": "Private self-portrait photo studio"
+     },
+     {
+      "source": "website heading",
+      "text": "Private self-portrait photo studio"
+     },
+     {
+      "source": "website text",
+      "text": "Lilophotopoint.com About How it works Location Price contact help Book Private self-portrait photo studio Make a memory that lasts."
+     }
+    ]
+   }
+  },
   "ChIJeboss9rJRIYRVRnGO5kFgyI": {
    "name": "Lucero Creative Studio",
    "city": "Austin",
@@ -3740,6 +3775,20 @@
       "text": "Reflect Portrait Studio is Austin's first self-capture photography studio for headshots, personal branding, family photos, couples portraits, creator content, and e-commerce photography. No photograph…"
      }
     ],
+    "self-photo": [
+     {
+      "source": "website title",
+      "text": "REFLECT | Self-Capture Photo Studio"
+     },
+     {
+      "source": "website description",
+      "text": "Reflect Portrait Studio is Austin's first self-capture photography studio for headshots, personal branding, family photos, couples portraits, creator content, and e-commerce photography. No photograph…"
+     },
+     {
+      "source": "website text",
+      "text": "Self-Capture Photo Studio 0 HOLIDAY PHOTO SEASON IS HERE 🎄 GIFT A PHOTOSHOOT THIS YEAR 📸 Skip to Content REFLECT BOOK NOW Open Menu Close Menu REFLECT BOOK NOW Open Menu Close Menu REFLECT AUSTIN’S SE…"
+     }
+    ],
     "family": [
      {
       "source": "website description",
@@ -4089,6 +4138,19 @@
      {
       "source": "website description",
       "text": "We're a multi-use photography/videography studio that is targeted to influencers. We have multiple rooms that are everchanging so you can come back again and again! You will have the ability to use th…"
+     }
+    ]
+   }
+  },
+  "ChIJq4PlLj5NW4YRqmwffU30dqA": {
+   "name": "Sola Photo Studio",
+   "city": "Austin",
+   "categories": {
+    "self-photo": [
+     {
+      "source": "website text",
+      "text": "Located in Austin, Texas, our self-portrait studio features professional lighting, multiple backdrop options, a clothing rack for outfit changes, and instant access to your images.",
+      "page": "/about"
      }
     ]
    }
@@ -6903,6 +6965,20 @@
    "name": "Clickit Self-photo Studio",
    "city": "Carrollton",
    "categories": {
+    "self-photo": [
+     {
+      "source": "business name",
+      "text": "Clickit Self-photo Studio"
+     },
+     {
+      "source": "website heading",
+      "text": "PRO Self Portrait Studio"
+     },
+     {
+      "source": "website text",
+      "text": "Book Your Perfect Photo Session Today 0 Skip to Content Book appointment Open Menu Close Menu Book appointment Open Menu Close Menu PRO Self Portrait Studio Where moments turn into memories."
+     }
+    ],
     "rental": [
      {
       "source": "website heading",
@@ -8744,6 +8820,18 @@
      {
       "source": "listing categories",
       "text": "Google category: Video Production Service"
+     }
+    ]
+   }
+  },
+  "ChIJAR5guehfaIYRI2F1-8DLUZ4": {
+   "name": "Color Capture Selfie Museum",
+   "city": "Corpus Christi",
+   "categories": {
+    "self-photo": [
+     {
+      "source": "business name",
+      "text": "Color Capture Selfie Museum"
      }
     ]
    }
@@ -12326,6 +12414,12 @@
       "source": "business name",
       "text": "Thoughts and Days - Self Portrait Studio & More"
      }
+    ],
+    "self-photo": [
+     {
+      "source": "business name",
+      "text": "Thoughts and Days - Self Portrait Studio & More"
+     }
     ]
    }
   },
@@ -15553,6 +15647,18 @@
      {
       "source": "listing categories",
       "text": "Google category: Wedding Photographer"
+     }
+    ]
+   }
+  },
+  "ChIJacvyg-Z7ToYR3qL6JCWsENo": {
+   "name": "KAPTIVATING SELFIE STUDIO",
+   "city": "Fort Worth",
+   "categories": {
+    "self-photo": [
+     {
+      "source": "business name",
+      "text": "KAPTIVATING SELFIE STUDIO"
      }
     ]
    }
@@ -21219,6 +21325,20 @@
       "text": "…aits - Communal area with seating and tables - Surround sound bluetooth speakers - Food and drinks catering available Check Availability Houston Studio Rental Our Houston Studio can accommodate partie",
       "page": "/rent-studio"
      }
+    ],
+    "self-photo": [
+     {
+      "source": "website title",
+      "text": "FotoLab - NYC & Houston's First Self-Portrait Studio"
+     },
+     {
+      "source": "website description",
+      "text": "FotoLab is New York and Houston's first self-portrait studio where you can take studio quality photos with perfect lighting in the privacy of your own room. Be the photographer and the model! Headquar…"
+     },
+     {
+      "source": "website text",
+      "text": "FotoLab - NYC & Houston's First Self-Portrait Studio Capture Memories with Loved Ones NYC & Houston's First Self-Portrait Studio New York City Houston"
+     }
     ]
    }
   },
@@ -24799,6 +24919,12 @@
       "page": "/professional-headshots/photo-booth"
      }
     ],
+    "self-photo": [
+     {
+      "source": "website text",
+      "text": "A self-serve headshot studio built to travel between offices, campuses, and events without bringing a photographer."
+     }
+    ],
     "seniors": [
      {
       "source": "website heading",
@@ -24875,6 +25001,12 @@
       "source": "website text",
       "text": "Career-fair booths, alumni weekends, MBA composites, senior portraits, one Pod, hundreds of grads, zero photographer scheduling.",
       "page": "/professional-headshots/photo-booth"
+     }
+    ],
+    "self-photo": [
+     {
+      "source": "website text",
+      "text": "A self-serve headshot studio built to travel between offices, campuses, and events without bringing a photographer."
      }
     ],
     "seniors": [
@@ -24955,6 +25087,12 @@
       "page": "/professional-headshots/photo-booth"
      }
     ],
+    "self-photo": [
+     {
+      "source": "website text",
+      "text": "A self-serve headshot studio built to travel between offices, campuses, and events without bringing a photographer."
+     }
+    ],
     "seniors": [
      {
       "source": "website heading",
@@ -25031,6 +25169,12 @@
       "source": "website text",
       "text": "Career-fair booths, alumni weekends, MBA composites, senior portraits, one Pod, hundreds of grads, zero photographer scheduling.",
       "page": "/professional-headshots/photo-booth"
+     }
+    ],
+    "self-photo": [
+     {
+      "source": "website text",
+      "text": "A self-serve headshot studio built to travel between offices, campuses, and events without bringing a photographer."
      }
     ],
     "seniors": [
@@ -25286,6 +25430,20 @@
    "city": "Houston",
    "categories": {
     "rental": [
+     {
+      "source": "business name",
+      "text": "TFTI - Interactive Photos & Self-Portrait Studio"
+     },
+     {
+      "source": "website title",
+      "text": "Houston Museum & Self Portrait Studio For Interactive Photos! TFTI | Houston Photo Studio | The Galleria"
+     },
+     {
+      "source": "website description",
+      "text": "Explore over 18+ interactive rooms in TFTI, a Houston art museum + self-portrait studio for fun photos including an Infinity Mirror Room, Upside Down Experience, Pillow Fight Room, Confetti Room and M…"
+     }
+    ],
+    "self-photo": [
      {
       "source": "business name",
       "text": "TFTI - Interactive Photos & Self-Portrait Studio"
@@ -26681,6 +26839,26 @@
     ]
    }
   },
+  "ChIJnRGujEJ5ToYRR5Jbf-f4StI": {
+   "name": "LILOPHOTO",
+   "city": "Hurst",
+   "categories": {
+    "self-photo": [
+     {
+      "source": "website description",
+      "text": "Private self-portrait photo studio"
+     },
+     {
+      "source": "website heading",
+      "text": "Private self-portrait photo studio"
+     },
+     {
+      "source": "website text",
+      "text": "Lilophotopoint.com About How it works Location Price contact help Book Private self-portrait photo studio Make a memory that lasts."
+     }
+    ]
+   }
+  },
   "ChIJ81plAq54ToYRsktyBQzNdeY": {
    "name": "Terry Feragne Photography",
    "city": "Hurst",
@@ -27727,6 +27905,26 @@
     ]
    }
   },
+  "ChIJT8bi1HQnQYYRYysnCmcbpUE": {
+   "name": "LILOPHOTO",
+   "city": "Katy",
+   "categories": {
+    "self-photo": [
+     {
+      "source": "website description",
+      "text": "Private self-portrait photo studio"
+     },
+     {
+      "source": "website heading",
+      "text": "Private self-portrait photo studio"
+     },
+     {
+      "source": "website text",
+      "text": "Lilophotopoint.com About How it works Location Price contact help Book Private self-portrait photo studio Make a memory that lasts."
+     }
+    ]
+   }
+  },
   "ChIJC0E0RWMjQYYRof7BKTQ2UOA": {
    "name": "Little Peeps Photography - Katy Newborn, Maternity, Baby Photographer",
    "city": "Katy",
@@ -28564,6 +28762,18 @@
       "source": "website heading",
       "text": "Quinceañera Portrait –San Antonio, TX",
       "page": "/kids-birthday-photographer-killeen"
+     }
+    ]
+   }
+  },
+  "ChIJzbzB8rRLRYYRmseOk4ksFUk": {
+   "name": "Picture Perfect Selfie Studio",
+   "city": "Killeen",
+   "categories": {
+    "self-photo": [
+     {
+      "source": "business name",
+      "text": "Picture Perfect Selfie Studio"
      }
     ]
    }
@@ -29876,6 +30086,12 @@
       "source": "listing categories",
       "text": "Google category: Photo Booth"
      }
+    ],
+    "self-photo": [
+     {
+      "source": "business name",
+      "text": "Memory Four Cuts Korean Self Photo Studio 기억네컷"
+     }
     ]
    }
   },
@@ -31182,6 +31398,34 @@
       "source": "website heading",
       "text": "Celebrate Your Milestone with Stunning Senior Portraits",
       "page": "/portfolio"
+     }
+    ]
+   }
+  },
+  "ChIJp3rHqq5z_oYR_eUmhvr0tsI": {
+   "name": "Liberty Light Studio",
+   "city": "Lubbock",
+   "categories": {
+    "self-photo": [
+     {
+      "source": "website description",
+      "text": "Self-service photo and event studio in Lubbock, Texas offering furniture, props, and seasonal setups. Perfect for capturing life's best moments."
+     }
+    ]
+   }
+  },
+  "ChIJ-79dPURv_oYR0tyPVau8DHc": {
+   "name": "Oh Snap! Selfies",
+   "city": "Lubbock",
+   "categories": {
+    "self-photo": [
+     {
+      "source": "website title",
+      "text": "Oh Snap! Selfie Studio"
+     },
+     {
+      "source": "website description",
+      "text": "Oh Snap! Selfie Studio"
      }
     ]
    }
@@ -32588,6 +32832,18 @@
     ]
    }
   },
+  "ChIJiQ1nnuGnZYYRDigBkpXFCmE": {
+   "name": "Oh Snap! Professional Selfie Studios",
+   "city": "McAllen",
+   "categories": {
+    "self-photo": [
+     {
+      "source": "business name",
+      "text": "Oh Snap! Professional Selfie Studios"
+     }
+    ]
+   }
+  },
   "ChIJDShBbzGnZYYRQH_ygY4ow4U": {
    "name": "Pantera Film Studios",
    "city": "McAllen",
@@ -32686,6 +32942,12 @@
      {
       "source": "website description",
       "text": "… Snapix! Capturing moments, creating an experience. Photography, Selfie Studio, Rental Studio, Photo Booth & 360 Video. The best prices and service for events such as weddings, quinces, proms, graduat…"
+     }
+    ],
+    "self-photo": [
+     {
+      "source": "website description",
+      "text": "Welcome to Snapix! Capturing moments, creating an experience. Photography, Selfie Studio, Rental Studio, Photo Booth & 360 Video. The best prices and service for events such as weddings, quinces, prom…"
      }
     ]
    }
@@ -33672,6 +33934,18 @@
      {
       "source": "website description",
       "text": "…milies, individuals, and brands to capture beautiful photos at any time of day. Rent the studio by the hour or in 2 hour or 4 hour consecutive blocks. The studio space is yours to explore and make you…"
+     }
+    ]
+   }
+  },
+  "ChIJ9bzpzA7Z-4YRhoNCOMBlBf0": {
+   "name": "be you selfie studio",
+   "city": "Midland",
+   "categories": {
+    "self-photo": [
+     {
+      "source": "business name",
+      "text": "be you selfie studio"
      }
     ]
    }
@@ -37175,6 +37449,13 @@
      {
       "source": "website text",
       "text": "… Close Menu 0 0 0 0 Open Menu Close Menu Available Now- 12.31.26 2 THEMES AVAILABLE: #1 GLAM RED, #2 NATURAL Available for both Self-Portrait Session & Studio Rentals 🎄HOLIDAY SETUPS 2026🎄 The \"DIY\" E"
+     }
+    ],
+    "self-photo": [
+     {
+      "source": "website description",
+      "text": "Self. by studio ambient is self photo studio. You can experience professional portrait session without photographer!",
+      "page": "/self"
      }
     ]
    }
@@ -42097,6 +42378,16 @@
       "source": "business name",
       "text": "Storied Self Portrait Studio"
      }
+    ],
+    "self-photo": [
+     {
+      "source": "business name",
+      "text": "Storied Self Portrait Studio"
+     },
+     {
+      "source": "website text",
+      "text": "Storied Self-Portrait Skip to content San Antonio's Only Self Portrait Studio Storied Self-Portrait Search Storied Self-Portrait Search Account Cart Total items in cart: 0 0 Your cart is empty Have an…"
+     }
     ]
    }
   },
@@ -45927,6 +46218,26 @@
      {
       "source": "website menu",
       "text": "studio rental agreement"
+     }
+    ]
+   }
+  },
+  "ChIJw2piW7KFT4YRtU7P8K_A9xw": {
+   "name": "Selfie Studios Waco",
+   "city": "Waco",
+   "categories": {
+    "self-photo": [
+     {
+      "source": "business name",
+      "text": "Selfie Studios Waco"
+     },
+     {
+      "source": "website title",
+      "text": "Selfie Studio in Waco | Selfie Studios Waco"
+     },
+     {
+      "source": "website description",
+      "text": "Experience the ultimate selfie studio in Waco at Selfie Studios Waco! Book your unique experience today."
      }
     ]
    }
