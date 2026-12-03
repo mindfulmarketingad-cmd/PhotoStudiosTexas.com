@@ -5,6 +5,9 @@
   "outputDirectory": "dist",
   "cleanUrls": true,
   "trailingSlash": true,
+  "functions": {
+    "api/pet-generate.js": { "maxDuration": 60 }
+  },
   "headers": [
     {
       "source": "/(.*)",

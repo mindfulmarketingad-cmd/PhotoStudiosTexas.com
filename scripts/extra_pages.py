@@ -531,6 +531,7 @@ class ExtrasMixin:
   <div class="card-grid">{cards}</div>
   <section class="section-block"><h2>When to hire an editor instead</h2>
   <p>These tools handle quick jobs. For retouching, hand-cut backgrounds, and object removal, see <a href="/services/photo-editing/">Photo Editing &amp; Retouching</a>. For blurry, old, or low-resolution photos, see <a href="/services/photo-enhancement/">Photo Enhancement &amp; Upscaling</a>. Both are on the <a href="/services/">services page</a>.</p>
+  <p>Want a portrait of your pet from a photo you already have? <a href="/custom-pet-portraits/">Custom Pet Portraits</a> turns it into a styled portrait. The first three are free.</p>
   <p>Still need the photos taken? <a href="/blog/">Read our guides to the best photo studios in Texas cities</a>.</p></section>
 </div>
 <div class="wrap">{self.cta()}</div>"""
@@ -575,6 +576,7 @@ class ExtrasMixin:
             f"- [All cities A-Z]({self.abs_url('/cities/')})",
             f"- [Blog]({self.abs_url('/blog/')}): ranked guides to the best photo studios in each large Texas city",
             f"- [Free photo tools]({self.abs_url('/tools/')})",
+            f"- [Custom pet portraits]({self.abs_url('/custom-pet-portraits/')}): upload a pet photo, pick a style, first three free",
             f"- [Services]({self.abs_url('/services/')})",
             f"- [About]({self.abs_url('/about/')})",
             f"- [HTML sitemap]({self.abs_url('/sitemap/')}) and [XML sitemap]({self.abs_url('/sitemap.xml')})",

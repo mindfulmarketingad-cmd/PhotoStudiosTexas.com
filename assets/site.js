@@ -368,3 +368,62 @@
 
   searchInput.addEventListener("input", render);
 })();
+
+(function () {
+  var root = document.getElementById("hero-slider");
+  if (!root) return;
+  var slides = Array.prototype.slice.call(root.querySelectorAll(".hero-slide"));
+  var dots = Array.prototype.slice.call(root.querySelectorAll("[data-hero-dot]"));
+  if (slides.length < 2) return;
+  var index = 0;
+  var timer = 0;
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function show(next) {
+    index = (next + slides.length) % slides.length;
+    slides.forEach(function (slide, i) {
+      var on = i === index;
+      slide.classList.toggle("is-active", on);
+      slide.setAttribute("aria-hidden", on ? "false" : "true");
+      if (on) slide.removeAttribute("inert");
+      else slide.setAttribute("inert", "");
+    });
+    dots.forEach(function (dot, i) {
+      if (i === index) dot.setAttribute("aria-current", "true");
+      else dot.removeAttribute("aria-current");
+    });
+  }
+
+  function stop() {
+    if (timer) window.clearInterval(timer);
+    timer = 0;
+  }
+
+  function start() {
+    if (reduce || timer) return;
+    timer = window.setInterval(function () { show(index + 1); }, 8000);
+  }
+
+  var prev = root.querySelector("[data-hero-prev]");
+  var next = root.querySelector("[data-hero-next]");
+  if (prev) prev.addEventListener("click", function () { show(index - 1); stop(); });
+  if (next) next.addEventListener("click", function () { show(index + 1); stop(); });
+  dots.forEach(function (dot) {
+    dot.addEventListener("click", function () {
+      show(Number(dot.getAttribute("data-hero-dot")) || 0);
+      stop();
+    });
+  });
+  root.addEventListener("keydown", function (event) {
+    if (event.key === "ArrowLeft") { show(index - 1); stop(); }
+    if (event.key === "ArrowRight") { show(index + 1); stop(); }
+  });
+  root.addEventListener("mouseenter", stop);
+  root.addEventListener("mouseleave", start);
+  root.addEventListener("focusin", stop);
+  root.addEventListener("focusout", function (event) {
+    if (!root.contains(event.relatedTarget)) start();
+  });
+  show(0);
+  start();
+})();

@@ -555,7 +555,7 @@ def main() -> int:
             host_name = host.group(1).lower()
             if host_name in allowed_hosts:
                 continue
-            if host_name == "buy.stripe.com" and path.startswith("/services/"):
+            if host_name == "buy.stripe.com" and (path.startswith("/services/") or path == "/custom-pet-portraits/"):
                 continue
             if _norm_url(href) in booking_urls:
                 continue

@@ -114,7 +114,8 @@ class TrustMixin:
   <h2>What we collect</h2>
   <ul class="plain-list">
     <li><strong>Forms.</strong> When you send an order, contact message, listing claim or removal request, we receive the name, email address, message and any other details you type, plus the page you sent it from.</li>
-    <li><strong>Photos you upload.</strong> Files you attach to an order are uploaded to our secure file storage so we can edit them. We use them only to complete your order.</li>
+    <li><strong>Photos you upload.</strong> Files you attach to an order are uploaded to our secure file storage so we can edit them. We use them only to complete your order. Photos uploaded to <a href="/custom-pet-portraits/">Custom Pet Portraits</a> are sent to the image model that makes the portrait and are not kept after that portrait is made.</li>
+    <li><strong>Pet portrait email.</strong> The pet portrait tool asks for your email before it generates. We store that email with your free-portrait count and any credits you buy, and we send ourselves a lead notice.</li>
     <li><strong>Payments.</strong> Payments are processed by Stripe on Stripe's checkout page. We never see or store your card number; Stripe gives us your name, email and order details.</li>
     <li><strong>Approximate location.</strong> To show studios near you on the homepage, our host reads an approximate city from your IP address for that page view. We do not store it. If you tap "use my precise location", your browser shares coordinates with the page only to sort studios on your device; they are not sent to us.</li>
     <li><strong>Analytics.</strong> We use Vercel Web Analytics to count page views and referrers. It does not use cookies and does not track you across sites. We also use Google Analytics 4. Google sets cookies to measure visits and how the site is used. See <a href="https://policies.google.com/privacy">Google's Privacy Policy</a>. You can opt out of Google Analytics with the <a href="https://tools.google.com/dlpage/gaoptout">Google Analytics opt-out browser add-on</a>.</li>
@@ -125,11 +126,11 @@ class TrustMixin:
   <h2>Who we share it with</h2>
   <ul class="plain-list">
     <li><strong>Editors.</strong> The people who work on your photos receive the files and instructions for your order, and are expected to keep them private and delete them when the order is done.</li>
-    <li><strong>Service providers.</strong> Our hosting (Vercel), file storage (Vercel Blob), email delivery (Resend) and payment processor (Stripe) handle data on our behalf.</li>
+    <li><strong>Service providers.</strong> Our hosting (Vercel), file storage (Vercel Blob), email delivery (Resend), payment processor (Stripe), and the image model used for pet portraits handle data on our behalf.</li>
     <li><strong>Legal.</strong> We may disclose information if the law requires it.</li>
   </ul>
   <h2>Free photo tools</h2>
-  <p>The tools under <a href="/tools/">Free Tools</a> run in your browser. Photos you open in them are not uploaded to our servers.</p>
+  <p>The tools under <a href="/tools/">Free Tools</a> run in your browser. Photos you open in them are not uploaded to our servers. <a href="/custom-pet-portraits/">Custom Pet Portraits</a> is separate: that tool does upload the photo so a portrait can be made.</p>
   <h2>How long we keep it</h2>
   <p>Uploaded photos and finished files are deleted within 90 days after your order is complete, or sooner if you ask. Order and contact emails are kept as long as needed for support, tax and dispute records.</p>
   <h2>Directory listings</h2>
@@ -156,19 +157,28 @@ class TrustMixin:
     <li><strong>Payment.</strong> Prices are in US dollars and paid through Stripe.</li>
   </ul>
   <h2>Free tools</h2>
-  <p>The photo tools are provided free, as is. They run in your browser, and you are responsible for the files you process.</p>
+  <p>The photo tools under <a href="/tools/">Free Tools</a> are provided free, as is. They run in your browser, and you are responsible for the files you process.</p>
+  <h2>Custom pet portraits</h2>
+  <ul class="plain-list">
+    <li>Upload a photo you have the right to use. Do not upload illegal content or a photo of someone else's pet without permission.</li>
+    <li>The first three portraits for an email address are free and include a visible Photo Studios Texas watermark. The count is kept on our server.</li>
+    <li>More portraits use a one-time credit pack paid on Stripe's payment page. One credit makes one portrait. Credits do not expire and are not a subscription. The return page confirms that the payment was received. Credits are applied to that email after the payment is confirmed, not by the browser.</li>
+    <li>Paid portraits have no watermark and download at the full size the model produced.</li>
+    <li>A failed generation does not use up a free portrait or a credit.</li>
+    <li>You keep the rights to your photo. You may use the finished portrait for personal use. Results come from an AI model and can miss details.</li>
+  </ul>
   <h2>Using the site</h2>
   <p>Do not scrape the site at a rate that harms it, attempt to break or probe it, or use it to send spam. We may block abusive traffic.</p>
   <h2>No warranty and limits of liability</h2>
   <p>The site, directory data and free tools are provided "as is" without warranties of any kind. To the fullest extent the law allows, our total liability for any claim relating to the site or a service is limited to the amount you paid for that service, and we are not liable for indirect or consequential losses.</p>
   <h2>Changes and contact</h2>
   <p>We may update these terms; the date above shows the latest version. These terms are governed by the laws of the State of Georgia, USA. Contact us through the <a href="/about/#contact">contact form</a>.</p>
-""")
+""", effective="December 1, 2026")
 
         self._legal_page("/refund-policy/", "Refund Policy | PhotoStudiosTexas.com",
             "Refund and revision policy for photo editing and enhancement orders: turnaround, revisions, late or undelivered orders, and how to ask.",
             "Refund Policy", f"""
-  <p class="lede">We want you to be happy with your photos. This policy covers the paid services on PhotoStudiosTexas.com. The directory and tools are free.</p>
+  <p class="lede">We want you to be happy with your photos. This policy covers paid photo services and pet portrait credit packs on PhotoStudiosTexas.com. The directory and the in-browser tools are free.</p>
   <h2>Turnaround</h2>
   <ul class="plain-list">
     <li><a href="/services/photo-editing/">Photo Editing &amp; Retouching</a>: {esc(edit_days)}.</li>
@@ -186,9 +196,11 @@ class TrustMixin:
   </ul>
   <h2>When we can't refund</h2>
   <p>Once you have accepted a delivery, or 14 days after delivery, the order is final. We can't refund for a change of mind, or for new instructions that weren't in your original order, though we are happy to quote a new order.</p>
+  <h2>Pet portrait credits</h2>
+  <p>Credit packs on <a href="/custom-pet-portraits/">Custom Pet Portraits</a> are a one-time purchase, not a subscription, and the credits do not expire. If a portrait fails to generate, that credit or free portrait is returned automatically. If you paid and the credits never appeared, contact us within 14 days and we will add them or refund the charge. Packs that were delivered and already used are not refunded.</p>
   <h2>How to ask</h2>
   <p>Use the <a href="/about/#contact">contact form</a> with your name, the email you ordered with, and what went wrong. We aim to reply within 2 business days. Approved refunds go back to your original payment method through Stripe, and usually appear within 5 to 10 business days.</p>
-""")
+""", effective="December 1, 2026")
 
         self._legal_page("/disclaimer/", "Directory Disclaimer | PhotoStudiosTexas.com",
             "Where PhotoStudiosTexas.com listing data comes from, that it is not affiliated with Google or the studios listed, and how owners can correct or remove a listing.",

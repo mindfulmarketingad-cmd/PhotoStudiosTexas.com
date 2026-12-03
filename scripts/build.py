@@ -21,6 +21,7 @@ import studio_info as si
 from category_pages import CategoryMixin
 from directory_pages import DirectoryMixin
 from extra_pages import TOOLS, ExtrasMixin
+from pet_portraits import PetMixin
 from guides import GuidesMixin
 from lead_form import LeadMixin
 from trust_pages import LEGAL_LINKS, TrustMixin
@@ -237,7 +238,7 @@ class City:
         return len(self.studios)
 
 
-class Site(DirectoryMixin, CategoryMixin, ExtrasMixin, GuidesMixin, TrustMixin, LeadMixin):
+class Site(DirectoryMixin, CategoryMixin, ExtrasMixin, GuidesMixin, TrustMixin, LeadMixin, PetMixin):
     def __init__(self):
         payload = load_json(DATA_PATH)
         self.config = load_json(CONFIG_PATH)
@@ -381,6 +382,7 @@ class Site(DirectoryMixin, CategoryMixin, ExtrasMixin, GuidesMixin, TrustMixin, 
             *(("categories", "/categories/", "Categories"),) * bool(self.categories_exist()),
             ("blog", "/blog/", "Blog"),
             ("tools", "/tools/", "Free Tools"),
+            ("pets", "/custom-pet-portraits/", "Pet Portraits"),
             ("service", "/services/", "Services"),
             ("about", "/about/", "About"),
         ]
@@ -405,6 +407,7 @@ class Site(DirectoryMixin, CategoryMixin, ExtrasMixin, GuidesMixin, TrustMixin, 
             *(("/categories/", "Categories"),) * bool(self.categories_exist()),
             ("/blog/", "Blog"),
             ("/tools/", "Free photo tools"),
+            ("/custom-pet-portraits/", "Custom pet portraits"),
             ("/services/", "Services"),
             ("/about/", "About / Contact"),
             ("/sitemap/", "HTML sitemap"),
@@ -414,7 +417,7 @@ class Site(DirectoryMixin, CategoryMixin, ExtrasMixin, GuidesMixin, TrustMixin, 
         service_html = "".join(
             f'<li><a href="/services/{esc(service["slug"])}/">{esc(service["name"])}</a></li>'
             for service in self.services
-        ) + "".join(
+        ) + '<li><a href="/custom-pet-portraits/">Custom Pet Portraits</a></li>' + "".join(
             f'<li><a href="/tools/{tool["slug"]}/">{esc(tool["name"])}</a> <span class="muted">(free)</span></li>'
             for tool in TOOLS[:2]
         )
@@ -426,7 +429,7 @@ class Site(DirectoryMixin, CategoryMixin, ExtrasMixin, GuidesMixin, TrustMixin, 
   <div class="wrap footer-grid">
     <div>
       <a class="footer-logo" href="/"><img src="/assets/logo-dark.svg" alt="PhotoStudiosTexas" width="276" height="48"></a>
-      <p>A directory of photo studios in Texas, plus photo editing and photo enhancement when you need the pictures finished.</p>
+      <p>A directory of photo studios in Texas, plus photo editing, photo enhancement, and custom pet portraits.</p>
     </div>
     <div>
       <h2>Explore</h2>
@@ -612,40 +615,63 @@ class Site(DirectoryMixin, CategoryMixin, ExtrasMixin, GuidesMixin, TrustMixin, 
         )
         cities = "".join(self.city_card(city) for city in self.by_count)
         extra_head = (
-            f'<link rel="preload" as="image" href="{HERO_URL}/studio-desktop.webp" '
-            'type="image/webp" media="(min-width: 701px)" fetchpriority="high">\n'
-            f'<link rel="preload" as="image" href="{HERO_URL}/studio-mobile.webp" '
-            'type="image/webp" media="(max-width: 700px)" fetchpriority="high">\n'
+            '<link rel="preload" as="image" href="/images/pet-styles/oil-painting.jpg" fetchpriority="high">\n'
         )
-        body = f"""<!-- Hero photo: Alexander Dummer, "Photographic studio", Unsplash (https://unsplash.com/photos/aS4Duj2j7r4). Published 16 August 2016. License: CC0 1.0 Public Domain. -->
-<section class="home-hero">
-  <div class="home-hero-media" aria-hidden="true">
-    <picture>
-      <source media="(max-width: 700px)" type="image/webp" srcset="{HERO_URL}/studio-mobile.webp">
-      <source type="image/webp" srcset="{HERO_URL}/studio-desktop.webp">
-      <img src="{HERO_URL}/studio-desktop.jpg" alt="" width="1920" height="1080" fetchpriority="high" decoding="async">
-    </picture>
-  </div>
-  <div class="home-hero-overlay" aria-hidden="true"></div>
-  <div class="wrap home-hero-content">
-    <p class="eyebrow"><a href="/tx/">Texas directory</a></p>
-    <h1>Find the Best Photo Studios in Texas</h1>
-    <hr class="rule">
-    <p class="lede">{comma(studio_count)} photography studios across {comma(city_count)} cities. Pick your city to open its studios, or see the top-rated studios near you below.</p>
-    <form class="hero-city-search" id="hero-city-select" action="/cities/" method="get" onsubmit="var v=this.elements['city'].value;if(v){{location.href=v;}}return false;">
-      <label class="visually-hidden" for="city-select">Choose a Texas city</label>
-      <select id="city-select" name="city" onchange="if(this.value)location.href=this.value">{datalist}</select>
-      <button class="btn btn-orange" type="submit">Go</button>
-    </form>
-    <script type="application/json" id="city-paths">{json.dumps(city_paths, ensure_ascii=False, separators=(",", ":"))}</script>
-    <div class="hero-actions">
-      <a class="btn btn-orange" href="#cities">Browse Cities</a>
-      <a class="btn btn-ghost" href="/services/">Photo services</a>
+        body = f"""<!-- Studio slide photo: Alexander Dummer, "Photographic studio", Unsplash (https://unsplash.com/photos/aS4Duj2j7r4). Published 16 August 2016. License: CC0 1.0 Public Domain. -->
+<section class="hero-slider" id="hero-slider" aria-roledescription="carousel" aria-label="Featured">
+  <div class="hero-slider-viewport">
+    <div class="home-hero hero-slide hero-slide-pet is-active" id="hero-slide-1" role="group" aria-roledescription="slide" aria-label="1 of 2">
+      <div class="hero-pet-visual">
+        <img src="/images/pet-styles/oil-painting.jpg" alt="" width="512" height="512" fetchpriority="high" decoding="async">
+      </div>
+      <div class="wrap home-hero-content">
+        <p class="eyebrow">Custom pet portraits</p>
+        <p class="hero-display">Turn your pet photo into art</p>
+        <hr class="rule">
+        <p class="lede">Upload a photo of your pet and get a portrait in a style you choose. The first 3 tries are free.</p>
+        <div class="hero-actions">
+          <a class="btn btn-orange" href="/custom-pet-portraits/">Upload Your Pet Photo</a>
+        </div>
+      </div>
     </div>
-    <p class="hero-chip-label">Popular cities</p>
-    <div class="hero-chips">{chips}</div>
+    <div class="home-hero hero-slide" id="hero-slide-2" role="group" aria-roledescription="slide" aria-label="2 of 2" aria-hidden="true" inert>
+      <div class="home-hero-media" aria-hidden="true">
+        <picture>
+          <source media="(max-width: 700px)" type="image/webp" srcset="{HERO_URL}/studio-mobile.webp">
+          <source type="image/webp" srcset="{HERO_URL}/studio-desktop.webp">
+          <img src="{HERO_URL}/studio-desktop.jpg" alt="" width="1920" height="1080" loading="lazy" decoding="async">
+        </picture>
+      </div>
+      <div class="home-hero-overlay" aria-hidden="true"></div>
+      <div class="wrap home-hero-content">
+        <p class="eyebrow"><a href="/tx/">Texas directory</a></p>
+        <h1>Find the Best Photo Studios in Texas</h1>
+        <hr class="rule">
+        <p class="lede">{comma(studio_count)} photography studios across {comma(city_count)} cities. Pick your city to open its studios, or see the top-rated studios near you below.</p>
+        <form class="hero-city-search" id="hero-city-select" action="/cities/" method="get" onsubmit="var v=this.elements['city'].value;if(v){{location.href=v;}}return false;">
+          <label class="visually-hidden" for="city-select">Choose a Texas city</label>
+          <select id="city-select" name="city" onchange="if(this.value)location.href=this.value">{datalist}</select>
+          <button class="btn btn-orange" type="submit">Go</button>
+        </form>
+        <script type="application/json" id="city-paths">{json.dumps(city_paths, ensure_ascii=False, separators=(",", ":"))}</script>
+        <div class="hero-actions">
+          <a class="btn btn-orange" href="#cities">Browse Cities</a>
+          <a class="btn btn-ghost" href="/services/">Photo services</a>
+        </div>
+        <p class="hero-chip-label">Popular cities</p>
+        <div class="hero-chips">{chips}</div>
+      </div>
+      <p class="home-hero-credit">Photo: <a href="https://unsplash.com/photos/aS4Duj2j7r4" rel="noopener noreferrer">Alexander Dummer / Unsplash</a> (CC0)</p>
+    </div>
   </div>
-  <p class="home-hero-credit">Photo: <a href="https://unsplash.com/photos/aS4Duj2j7r4" rel="noopener noreferrer">Alexander Dummer / Unsplash</a> (CC0)</p>
+  <div class="hero-slider-ui">
+    <button type="button" class="hero-nav" data-hero-prev aria-label="Previous slide"><span aria-hidden="true">‹</span></button>
+    <div class="hero-dots" role="group" aria-label="Choose a slide">
+      <button type="button" data-hero-dot="0" aria-label="Pet portraits" aria-current="true"></button>
+      <button type="button" data-hero-dot="1" aria-label="Find photo studios"></button>
+    </div>
+    <button type="button" class="hero-nav" data-hero-next aria-label="Next slide"><span aria-hidden="true">›</span></button>
+  </div>
 </section>
 <section class="section section-search"><div class="wrap">
   <div class="search-bar" role="search">
@@ -981,6 +1007,7 @@ class Site(DirectoryMixin, CategoryMixin, ExtrasMixin, GuidesMixin, TrustMixin, 
         <li><strong>Studio pages.</strong> Hours, specialties, amenities, the Google rating and star breakdown, a map, and links to nearby studios.</li>
         <li><strong><a href="/blog/">City guides</a>.</strong> Ranked lists of the best photo studios in {blog_count} Texas cities, using one open formula that weighs rating by review count.</li>
         <li><strong><a href="/tools/">Free photo tools</a>.</strong> A <a href="/tools/image-background-remover/">background remover</a>, resizer, compressor, cropper, and converter that run in your browser.</li>
+        <li><strong><a href="/custom-pet-portraits/">Custom pet portraits</a>.</strong> Upload a pet photo, pick a style, and get a portrait. The first three are free.</li>
         <li><strong><a href="/services/">Photo services</a>.</strong> {self._about_services()}</li>
       </ul>
       <h2>Where the listings come from</h2>
@@ -1032,6 +1059,7 @@ class Site(DirectoryMixin, CategoryMixin, ExtrasMixin, GuidesMixin, TrustMixin, 
         static.extend(self.guide_sitemap_entries())
         static.extend((self.blog_path(city), self.blog_title(city)) for city in self.blog_cities)
         static.append(("/tools/", "Free photo tools"))
+        static.append(("/custom-pet-portraits/", "Custom pet portraits"))
         static.extend((f"/tools/{tool['slug']}/", tool["name"]) for tool in TOOLS)
         static.append(("/about/", "About / Contact"))
         static.extend(LEGAL_LINKS)
@@ -1092,6 +1120,7 @@ class Site(DirectoryMixin, CategoryMixin, ExtrasMixin, GuidesMixin, TrustMixin, 
         <li><a href="/blog/">Best photo studios by city</a></li>
         {'<li><a href="/categories/">Photo studio categories</a></li>' if self.categories_exist() else ""}
         <li><a href="/tools/">Free photo tools</a></li>
+        <li><a href="/custom-pet-portraits/">Custom pet portraits</a></li>
         <li><a href="/services/">Photo editing &amp; enhancement</a></li>
         <li><a href="/about/">About &amp; contact</a></li>
         <li><a href="/sitemap/">HTML sitemap</a></li>
@@ -1195,6 +1224,7 @@ class Site(DirectoryMixin, CategoryMixin, ExtrasMixin, GuidesMixin, TrustMixin, 
         self.build_blog()
         self.build_guides()
         self.build_tools()
+        self.build_pet_portraits()
         self.build_legal()
         self.build_claim_pages()
         self.build_html_sitemap()
