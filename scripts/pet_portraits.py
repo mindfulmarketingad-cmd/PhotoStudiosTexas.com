@@ -209,6 +209,14 @@ class PetMixin:
     <p>Every portrait below was made by this tool from the one puppy photo on the left. Your results depend on your photo, and the pet stays the subject.</p>
     <div class="pet-examples">{self._pet_examples(data)}</div>
   </section>
+  <section class="section-block" id="reviews"><h2>What Customers Say</h2>
+    <div class="pet-reviews">
+      <figure class="pet-review">
+        <blockquote><p>My daughter loved the cartoon portrait of our Rottweiler, Peanut.</p></blockquote>
+        <figcaption>Customer review</figcaption>
+      </figure>
+    </div>
+  </section>
   <section class="section-block"><h2>How it works</h2><ol class="pet-steps">{steps}</ol></section>
   <section class="section-block" id="pricing"><h2>Pricing</h2>
     <p>One-time packs. One credit makes one portrait. Credits never expire. There is no subscription. The first three portraits on an email are free and watermarked. Each button opens Stripe. After you pay, you return here and the credits are applied to your email shortly.</p>

@@ -24,6 +24,7 @@ from extra_pages import TOOLS, ExtrasMixin
 from pet_portraits import PetMixin
 from guides import GuidesMixin
 from lead_form import LeadMixin
+from titlecase import title_case_headings
 from trust_pages import LEGAL_LINKS, TrustMixin
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -524,7 +525,10 @@ class Site(DirectoryMixin, CategoryMixin, ExtrasMixin, GuidesMixin, TrustMixin, 
   <div class="chips">{"".join(chips)}</div>
 </section>"""
 
-    def layout(self, title: str, description: str, path: str, body: str, active: str, schemas: list, robots: str = "index,follow", extra_head: str = "", image: dict | None = None, directory: bool = False) -> str:
+    def layout(self, *args, **kwargs) -> str:
+        return title_case_headings(self._layout(*args, **kwargs))
+
+    def _layout(self, title: str, description: str, path: str, body: str, active: str, schemas: list, robots: str = "index,follow", extra_head: str = "", image: dict | None = None, directory: bool = False) -> str:
         canonical = self.abs_url(path)
         description = meta_text(description)
         schema_html = "\n".join(json_script(item) for item in schemas)

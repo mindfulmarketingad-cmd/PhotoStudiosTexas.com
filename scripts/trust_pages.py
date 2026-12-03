@@ -276,7 +276,7 @@ class TrustMixin:
   <p id="thanks-err" hidden>Something went wrong sending your message. Please go back and try again.</p>
   <p><a class="btn" href="/">Back to the directory</a> <a class="btn btn-small" href="/services/">Photo services</a></p>
 </div>
-<script>if(/[?&]error=1/.test(location.search)){document.getElementById('thanks-title').textContent='We could not send that';document.getElementById('thanks-ok').hidden=true;document.getElementById('thanks-err').hidden=false;}</script>"""
+<script>if(/[?&]error=1/.test(location.search)){document.getElementById('thanks-title').textContent='We Could Not Send That';document.getElementById('thanks-ok').hidden=true;document.getElementById('thanks-err').hidden=false;}</script>"""
         self._write_unlisted(thanks_path, self.layout("Thank you | PhotoStudiosTexas.com",
                           "Thanks for contacting PhotoStudiosTexas.com.", thanks_path, thanks, "", [], robots="noindex,follow"))
 
