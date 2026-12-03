@@ -21,6 +21,7 @@ import studio_info as si
 from category_pages import CategoryMixin
 from directory_pages import DirectoryMixin
 from extra_pages import TOOLS, ExtrasMixin
+from headshot_page import HeadshotMixin
 from pet_portraits import PetMixin
 from guides import GuidesMixin
 from lead_form import LeadMixin
@@ -244,7 +245,7 @@ class City:
         return len(self.studios)
 
 
-class Site(DirectoryMixin, CategoryMixin, ExtrasMixin, GuidesMixin, TrustMixin, LeadMixin, PetMixin):
+class Site(DirectoryMixin, CategoryMixin, ExtrasMixin, GuidesMixin, TrustMixin, LeadMixin, PetMixin, HeadshotMixin):
     def __init__(self):
         payload = load_json(DATA_PATH)
         self.config = load_json(CONFIG_PATH)
@@ -389,6 +390,7 @@ class Site(DirectoryMixin, CategoryMixin, ExtrasMixin, GuidesMixin, TrustMixin, 
             ("blog", "/blog/", "Blog"),
             ("tools", "/tools/", "Free Tools"),
             ("pets", "/custom-pet-portraits/", "Pet Portraits"),
+            ("headshots", "/professional-headshot-generator/", "Headshots"),
             ("service", "/services/", "Services"),
             ("about", "/about/", "About"),
         ]
@@ -414,6 +416,7 @@ class Site(DirectoryMixin, CategoryMixin, ExtrasMixin, GuidesMixin, TrustMixin, 
             ("/blog/", "Blog"),
             ("/tools/", "Free photo tools"),
             ("/custom-pet-portraits/", "Custom pet portraits"),
+            ("/professional-headshot-generator/", "Headshot generator"),
             ("/services/", "Services"),
             ("/about/", "About / Contact"),
             ("/sitemap/", "HTML sitemap"),
@@ -423,7 +426,7 @@ class Site(DirectoryMixin, CategoryMixin, ExtrasMixin, GuidesMixin, TrustMixin, 
         service_html = "".join(
             f'<li><a href="/services/{esc(service["slug"])}/">{esc(service["name"])}</a></li>'
             for service in self.services
-        ) + '<li><a href="/custom-pet-portraits/">Custom Pet Portraits</a></li>' + "".join(
+        ) + '<li><a href="/custom-pet-portraits/">Custom Pet Portraits</a></li><li><a href="/professional-headshot-generator/">Professional Headshot Generator</a></li>' + "".join(
             f'<li><a href="/tools/{tool["slug"]}/">{esc(tool["name"])}</a> <span class="muted">(free)</span></li>'
             for tool in TOOLS[:2]
         )
@@ -1238,6 +1241,7 @@ class Site(DirectoryMixin, CategoryMixin, ExtrasMixin, GuidesMixin, TrustMixin, 
         self.build_guides()
         self.build_tools()
         self.build_pet_portraits()
+        self.build_headshot_generator()
         self.build_legal()
         self.build_claim_pages()
         self.build_html_sitemap()

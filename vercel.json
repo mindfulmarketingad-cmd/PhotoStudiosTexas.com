@@ -6,7 +6,8 @@
   "cleanUrls": true,
   "trailingSlash": true,
   "functions": {
-    "api/pet-generate.js": { "maxDuration": 60 }
+    "api/pet-generate.js": { "maxDuration": 60 },
+    "api/headshot-generate.js": { "maxDuration": 60 }
   },
   "headers": [
     {
