@@ -99,6 +99,12 @@
 .pet-price.is-best { background: var(--sand); }
 .pet-price .price { font-size: clamp(2.2rem, 8vw, 3.2rem); }
 .pet-kicker { font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 800; margin: 0 0 0.3rem; }
+.pet-examples { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; margin-top: 0.8rem; }
+.pet-example { margin: 0; border: 1px solid var(--line); background: #fff; }
+.pet-example img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; background: var(--sand); }
+.pet-example figcaption { padding: 0.5rem 0.6rem; font-weight: 700; line-height: 1.2; }
+.pet-example-original { border: 2px solid var(--black); grid-column: 1 / -1; }
+.pet-example-original img { max-height: 22rem; object-fit: contain; }
 .pet-steps { padding-left: 1.2rem; }
 .pet-steps li { margin: 0.35rem 0; }
 @media (min-width: 800px) {
@@ -109,5 +115,9 @@
   .pet-grid { flex: 1; align-content: start; }
   .pet-style img { width: 84px; height: 84px; }
   .pet-prices { grid-template-columns: 1fr 1fr; }
+  .pet-examples { grid-template-columns: repeat(4, 1fr); }
+  .pet-example-original { grid-column: 1 / 3; grid-row: 1 / 3; }
+  .pet-example-original { display: flex; flex-direction: column; }
+  .pet-example-original img { max-height: none; aspect-ratio: auto; flex: 1 1 0; height: 0; min-height: 0; object-fit: cover; }
   .pet-preview-row img { width: 120px; height: 120px; }
 }

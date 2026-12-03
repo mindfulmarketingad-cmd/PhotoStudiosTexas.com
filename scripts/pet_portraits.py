@@ -49,7 +49,33 @@ FAQ = [
 ]
 
 
+# Real outputs of the tool, all made from assets/pet-styles/original.jpg.
+EXAMPLE_IDS = [
+    "bold-line", "cartoon", "watercolor", "warm-illustration",
+    "oil-painting", "ink-sketch", "marble", "amigurumi",
+]
+
+
 class PetMixin:
+    def _pet_examples(self, data: dict) -> str:
+        by_id = {style["id"]: style for style in data["styles"]}
+        figures = [
+            '<figure class="pet-example pet-example-original">'
+            '<img src="/images/pet-styles/original.jpg" alt="Original photo of a golden puppy with a red collar" '
+            'width="512" height="512" loading="lazy" decoding="async">'
+            '<figcaption>Original photo</figcaption></figure>'
+        ]
+        for style_id in EXAMPLE_IDS:
+            style = by_id[style_id]
+            figures.append(
+                f'<figure class="pet-example">'
+                f'<img src="/images/pet-styles/{style_id}.jpg" '
+                f'alt="{esc(style["name"] + " style portrait of the same puppy")}" '
+                f'width="512" height="512" loading="lazy" decoding="async">'
+                f'<figcaption>{esc(style["name"])}</figcaption></figure>'
+            )
+        return "".join(figures)
+
     def _pet_data(self) -> dict:
         return json.loads(STYLES_PATH.read_text(encoding="utf-8"))
 
@@ -88,6 +114,10 @@ class PetMixin:
             if not source.is_file():
                 raise SystemExit(f"Missing pet style thumbnail {source}")
             shutil.copyfile(source, thumb_dir / source.name)
+        original = THUMB_SRC / "original.jpg"
+        if not original.is_file():
+            raise SystemExit(f"Missing pet example original {original}")
+        shutil.copyfile(original, thumb_dir / original.name)
         asset_dir = self._dist() / "assets" / "pet-portraits"
         asset_dir.mkdir(parents=True, exist_ok=True)
         for name in ("pet.css", "pet.js"):
@@ -175,6 +205,10 @@ class PetMixin:
   </div>
 </div>
 <div class="wrap">
+  <section class="section-block" id="examples"><h2>Example portraits</h2>
+    <p>Every portrait below was made by this tool from the one puppy photo on the left. Your results depend on your photo, and the pet stays the subject.</p>
+    <div class="pet-examples">{self._pet_examples(data)}</div>
+  </section>
   <section class="section-block"><h2>How it works</h2><ol class="pet-steps">{steps}</ol></section>
   <section class="section-block" id="pricing"><h2>Pricing</h2>
     <p>One-time packs. One credit makes one portrait. Credits never expire. There is no subscription. The first three portraits on an email are free and watermarked. Each button opens Stripe. After you pay, you return here and the credits are applied to your email shortly.</p>
