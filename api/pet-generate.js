@@ -69,7 +69,7 @@ async function handler(req, res) {
       style: style.id,
       watermarked: reservation.mode === "free",
       provider: edited.provider,
-      account: publicAccount(await getAccount(session.email)),
+      account: reservation.account,
     });
   } catch (error) {
     console.error("pet generate", error);

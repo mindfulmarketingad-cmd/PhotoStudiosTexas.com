@@ -29,7 +29,8 @@
 }
 .pet-note { color: var(--muted); margin: 0.7rem 0 0; }
 .pet-drop.is-over { background: #fff4ec; }
-.pet-preview-row { display: flex; gap: 0.8rem; align-items: center; margin-bottom: 0.8rem; }
+.pet-preview-row { display: flex; gap: 0.8rem; align-items: flex-start; margin-bottom: 0.8rem; }
+.pet-preview-row > div { min-width: 0; }
 .pet-preview-row img, .pet-result img {
   width: 92px;
   height: 92px;
@@ -51,7 +52,7 @@
 .pet-status.is-error { color: #b42318; }
 .pet-status.is-ok { color: #1a6b3a; }
 .pet-balance { margin: 0 0 0.7rem; font-weight: 700; }
-.pet-email-line { margin: 0 0 0.7rem; }
+.pet-email-line { margin: 0 0 0.7rem; overflow-wrap: anywhere; }
 .pet-picker { display: flex; flex-direction: column; gap: 0.8rem; }
 .pet-cats {
   display: flex;

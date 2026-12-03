@@ -59,11 +59,12 @@ class PetMixin:
             cats = " ".join(style["categories"])
             hidden = "" if "popular" in style["categories"] else " hidden"
             src = f"/images/pet-styles/{style['id']}.jpg"
+            loading = "eager" if "popular" in style["categories"] else "lazy"
             cards.append(
                 f'<button type="button" class="pet-style" data-style="{esc(style["id"])}" '
                 f'data-cats="{esc(cats)}" aria-pressed="false"{hidden}>'
                 f'<img src="{src}" alt="{esc("Sample " + style["name"] + " pet portrait")}" '
-                f'width="160" height="160" loading="lazy">'
+                f'width="160" height="160" loading="{loading}">'
                 f'<span>{esc(style["name"])}</span></button>'
             )
         return "".join(cards)
