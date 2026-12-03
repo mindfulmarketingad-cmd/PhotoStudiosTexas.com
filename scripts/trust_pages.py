@@ -114,8 +114,8 @@ class TrustMixin:
   <h2>What we collect</h2>
   <ul class="plain-list">
     <li><strong>Forms.</strong> When you send an order, contact message, listing claim or removal request, we receive the name, email address, message and any other details you type, plus the page you sent it from.</li>
-    <li><strong>Photos you upload.</strong> Files you attach to an order are uploaded to our secure file storage so we can edit them. We use them only to complete your order. Photos uploaded to <a href="/custom-pet-portraits/">Custom Pet Portraits</a> are sent to the image model that makes the portrait and are not kept after that portrait is made.</li>
-    <li><strong>Pet portrait email.</strong> The pet portrait tool asks for your email before it generates. We store that email with your free-portrait count and any credits you buy, and we send ourselves a lead notice.</li>
+    <li><strong>Photos you upload.</strong> Files you attach to an order are uploaded to our secure file storage so we can edit them. We use them only to complete your order. Photos uploaded to <a href="/custom-pet-portraits/">Custom Pet Portraits</a> or the <a href="/professional-headshot-generator/">Professional Headshot Generator</a> are sent to the image model that makes the result and are not kept after that result is made. We keep the finished portrait or headshot so you can download it, tied to your email.</li>
+    <li><strong>Pet portrait and headshot email.</strong> The pet portrait tool and the headshot generator ask for your email before they generate. We store that email with your free-use count and any credits you buy, and we send ourselves a lead notice.</li>
     <li><strong>Payments.</strong> Payments are processed by Stripe on Stripe's checkout page. We never see or store your card number; Stripe gives us your name, email and order details.</li>
     <li><strong>Approximate location.</strong> To show studios near you on the homepage, our host reads an approximate city from your IP address for that page view. We do not store it. If you tap "use my precise location", your browser shares coordinates with the page only to sort studios on your device; they are not sent to us.</li>
     <li><strong>Analytics.</strong> We use Vercel Web Analytics to count page views and referrers. It does not use cookies and does not track you across sites. We also use Google Analytics 4. Google sets cookies to measure visits and how the site is used. See <a href="https://policies.google.com/privacy">Google's Privacy Policy</a>. You can opt out of Google Analytics with the <a href="https://tools.google.com/dlpage/gaoptout">Google Analytics opt-out browser add-on</a>.</li>
@@ -126,11 +126,11 @@ class TrustMixin:
   <h2>Who we share it with</h2>
   <ul class="plain-list">
     <li><strong>Editors.</strong> The people who work on your photos receive the files and instructions for your order, and are expected to keep them private and delete them when the order is done.</li>
-    <li><strong>Service providers.</strong> Our hosting (Vercel), file storage (Vercel Blob), email delivery (Resend), payment processor (Stripe), and the image model used for pet portraits handle data on our behalf.</li>
+    <li><strong>Service providers.</strong> Our hosting (Vercel), file storage (Vercel Blob), email delivery (Resend), payment processor (Stripe), and the image model used for pet portraits and headshots handle data on our behalf.</li>
     <li><strong>Legal.</strong> We may disclose information if the law requires it.</li>
   </ul>
   <h2>Free photo tools</h2>
-  <p>The tools under <a href="/tools/">Free Tools</a> run in your browser. Photos you open in them are not uploaded to our servers. <a href="/custom-pet-portraits/">Custom Pet Portraits</a> is separate: that tool does upload the photo so a portrait can be made.</p>
+  <p>The tools under <a href="/tools/">Free Tools</a> run in your browser. Photos you open in them are not uploaded to our servers. <a href="/custom-pet-portraits/">Custom Pet Portraits</a> and the <a href="/professional-headshot-generator/">Professional Headshot Generator</a> are separate: those tools do upload the photo so a result can be made.</p>
   <h2>How long we keep it</h2>
   <p>Uploaded photos and finished files are deleted within 90 days after your order is complete, or sooner if you ask. Order and contact emails are kept as long as needed for support, tax and dispute records.</p>
   <h2>Directory listings</h2>
@@ -178,7 +178,7 @@ class TrustMixin:
         self._legal_page("/refund-policy/", "Refund Policy | PhotoStudiosTexas.com",
             "Refund and revision policy for photo editing and enhancement orders: turnaround, revisions, late or undelivered orders, and how to ask.",
             "Refund Policy", f"""
-  <p class="lede">We want you to be happy with your photos. This policy covers paid photo services and pet portrait credit packs on PhotoStudiosTexas.com. The directory and the in-browser tools are free.</p>
+  <p class="lede">We want you to be happy with your photos. This policy covers paid photo services, pet portrait credit packs, and headshot packs on PhotoStudiosTexas.com. The directory and the in-browser tools are free.</p>
   <h2>Turnaround</h2>
   <ul class="plain-list">
     <li><a href="/services/photo-editing/">Photo Editing &amp; Retouching</a>: {esc(edit_days)}.</li>
@@ -198,6 +198,7 @@ class TrustMixin:
   <p>Once you have accepted a delivery, or 14 days after delivery, the order is final. We can't refund for a change of mind, or for new instructions that weren't in your original order, though we are happy to quote a new order.</p>
   <h2>Pet portrait credits</h2>
   <p>Credit packs on <a href="/custom-pet-portraits/">Custom Pet Portraits</a> are a one-time purchase, not a subscription, and the credits do not expire. If a portrait fails to generate, that credit or free portrait is returned automatically. If you paid and the credits never appeared, contact us within 14 days and we will add them or refund the charge. Packs that were delivered and already used are not refunded.</p>
+  <p>The headshot pack on the <a href="/professional-headshot-generator/">Professional Headshot Generator</a> is a one-time purchase of full-resolution headshots, not a subscription. If a headshot fails to generate, that preview or credit is returned automatically. If you paid and the headshots never appeared, contact us within 14 days and we will add them or refund the charge. Because AI results vary, if every headshot you made from a clear photo is unusable, contact us within 14 days of paying and we will review a refund. Headshots you already downloaded in full resolution from a pack you used are generally not refunded.</p>
   <h2>How to ask</h2>
   <p>Use the <a href="/about/#contact">contact form</a> with your name, the email you ordered with, and what went wrong. We aim to reply within 2 business days. Approved refunds go back to your original payment method through Stripe, and usually appear within 5 to 10 business days.</p>
 """, effective="December 1, 2026")
@@ -276,7 +277,7 @@ class TrustMixin:
   <p id="thanks-err" hidden>Something went wrong sending your message. Please go back and try again.</p>
   <p><a class="btn" href="/">Back to the directory</a> <a class="btn btn-small" href="/services/">Photo services</a></p>
 </div>
-<script>if(/[?&]error=1/.test(location.search)){document.getElementById('thanks-title').textContent='We could not send that';document.getElementById('thanks-ok').hidden=true;document.getElementById('thanks-err').hidden=false;}</script>"""
+<script>if(/[?&]error=1/.test(location.search)){document.getElementById('thanks-title').textContent='We Could Not Send That';document.getElementById('thanks-ok').hidden=true;document.getElementById('thanks-err').hidden=false;}</script>"""
         self._write_unlisted(thanks_path, self.layout("Thank you | PhotoStudiosTexas.com",
                           "Thanks for contacting PhotoStudiosTexas.com.", thanks_path, thanks, "", [], robots="noindex,follow"))
 

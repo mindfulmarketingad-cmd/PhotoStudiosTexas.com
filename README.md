@@ -179,3 +179,22 @@ Every specialty the directory uses (the named categories (including natural ligh
 ## Book Now lead form
 
 Studio phone numbers, emails, website homepages, and social links are not published. A booking link is shown when the Google listing has one. Every studio page, the homepage, and every listing card also use a **Book Now** form that posts to `api/lead.js`. It inserts a row into the shared general `leads` table in Supabase (the same table lakelandconcretecontractors.org uses; this site's rows have `page_url = photostudiostexas.com`) and emails the owner through Resend. Vercel env: `LEADS_SUPABASE_SERVICE_ROLE_KEY` (service role key of that Supabase project, server only), optional `LEADS_SUPABASE_URL`. Never commit keys.
+
+## Professional Headshot Generator ($9.99)
+
+Page: `/professional-headshot-generator/`. Built by `scripts/headshot_page.py`; looks, free-preview count, and pack size/price live in `data/headshot-styles.json`. API: `api/headshot-lead.js`, `headshot-generate.js`, `headshot-account.js`, `headshot-image.js`, and `api/stripe-webhook.js`. Headshot accounts are stored beside pet accounts under a `headshot:` key, so counts never mix.
+
+Flow: upload photo, enter email, pick a look. The first 2 previews per email are free, 640 px, and watermarked. Paying $9.99 adds 10 full-resolution, unwatermarked headshots to the email. Paid credits are spent before free previews. A failed generation returns the preview or credit.
+
+To turn payments on:
+
+1. In Stripe, create a **$9.99 one-time Payment Link** (USD). Set its after-payment redirect to `https://photostudiostexas.com/professional-headshot-generator/?paid=1`.
+2. Paste the link into `config/site.json` as `STRIPE_PAYMENT_LINK_HEADSHOT` and redeploy. Until it is set, the page shows "Checkout is opening soon" instead of a buy button.
+3. In Stripe, add a webhook endpoint `https://photostudiostexas.com/api/stripe-webhook/` for `checkout.session.completed` and `checkout.session.async_payment_succeeded`. Set Vercel env `STRIPE_WEBHOOK_SECRET` to its signing secret. Without this nothing is credited after payment.
+4. Optional: `HEADSHOT_PAYMENT_LINK_ID` (the `plink_...` id) lets the webhook credit a purchase made without the page's email reference, using the email typed at checkout.
+
+The page adds `client_reference_id=hs_<base64url email>` and `prefilled_email` to the link, so credits land on the email used on the page even if another is typed at Stripe. The webhook verifies Stripe's signature, only credits paid sessions of exactly $9.99 USD with that reference, and is idempotent per Stripe session id.
+
+Image model: headshots must keep the person's face, so generation only runs on `pollinations` or `gateway` (Vercel AI Gateway, used automatically when `AI_GATEWAY_API_KEY` or `VERCEL_OIDC_TOKEN` exists). Override with `HEADSHOT_IMAGE_PROVIDER`. The free pix2pix model used for pet portraits is refused unless `HEADSHOT_ALLOW_FREE_MODEL=1`. Also needed, same as pet portraits: `PET_TOKEN_SECRET` (or `BLOB_READ_WRITE_TOKEN`) and Blob storage.
+
+Checks: `node scripts/test-headshot.js` (signature, idempotent credits, refunds, provider guard).

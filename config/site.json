@@ -4,6 +4,7 @@
   "siteName": "PhotoStudiosTexas.com",
   "STRIPE_PAYMENT_LINK": "https://buy.stripe.com/cNi5kF55Odgvdec5P25kk02",
   "STRIPE_PAYMENT_LINK_ENHANCE": "https://buy.stripe.com/cNidRbdCk6S7ca87Xa5kk03",
+  "STRIPE_PAYMENT_LINK_HEADSHOT": "",
   "ORDER_FORM_ENDPOINT": "",
   "CONTACT_EMAIL": "",
   "featuredCount": 12,

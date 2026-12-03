@@ -206,24 +206,45 @@ p { margin: 0 0 0.8rem; }
 
 .hero-slide-pet { background: #1c140f; }
 
-.hero-pet-visual {
+.hero-pet-mosaic {
   position: absolute;
-  z-index: 1;
-  right: max(1rem, calc((100% - 1120px) / 2));
-  top: 50%;
-  transform: translateY(-54%);
-  width: min(280px, 32vw);
-  aspect-ratio: 1;
-  border: 3px solid #fff;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
-  background: #111;
+  inset: 0;
+  z-index: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(2, 1fr);
 }
 
-.hero-pet-visual img {
+.hero-pet-mosaic img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+.hero-pet-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(20, 13, 8, 0.9) 0%, rgba(20, 13, 8, 0.7) 40%, rgba(20, 13, 8, 0.12) 72%, rgba(20, 13, 8, 0) 100%),
+    linear-gradient(180deg, rgba(20, 13, 8, 0) 60%, rgba(20, 13, 8, 0.55) 100%);
+}
+
+.hero-slide-pet .lede { max-width: 32rem; }
+
+.btn-try {
+  gap: 0.5rem;
+  font-size: 1.2rem;
+  font-weight: 800;
+  padding: 0.95rem 1.8rem;
+  box-shadow: 0 6px 22px rgba(255, 106, 0, 0.45);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .btn-try span { display: inline-block; transition: transform 0.2s ease; }
+  .btn-try:hover span, .btn-try:focus-visible span { transform: translateX(4px); }
 }
 
 .home-hero {
@@ -812,8 +833,10 @@ label { display: block; font-size: 0.9rem; font-weight: 700; margin: 0.7rem 0 0.
   .home-hero { align-items: stretch; }
   .home-hero-content { padding: 2.2rem 0 4.6rem; max-width: none; }
   .home-hero h1, .hero-display { max-width: none; }
-  .hero-slide-pet .home-hero-content { padding-right: 7.2rem; }
-  .hero-pet-visual { width: 96px; right: 1rem; top: 1rem; transform: none; }
+  .hero-pet-mosaic { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(4, 1fr); }
+  .hero-pet-overlay {
+    background: linear-gradient(180deg, rgba(20, 13, 8, 0.85) 0%, rgba(20, 13, 8, 0.72) 55%, rgba(20, 13, 8, 0.55) 100%);
+  }
   .home-hero-credit { left: 1rem; right: auto; }
   .link-cols, .letter-group ul { columns: 2; }
   .nav-burger { display: inline-flex; }
@@ -884,3 +907,7 @@ label { display: block; font-size: 0.9rem; font-weight: 700; margin: 0.7rem 0 0.
 .legal-page h2 { margin-top: 1.8rem; }
 .claim-links { margin-top: 1rem; font-size: 0.92rem; }
 .not-found h2 { margin-top: 1.4rem; }
+
+.tool-list { list-style: none; padding-left: 0; margin: 1.2rem 0 0; }
+.tool-list li { margin: 0.7rem 0; font-size: 1.1rem; line-height: 1.45; }
+.tool-list a { font-weight: 700; }

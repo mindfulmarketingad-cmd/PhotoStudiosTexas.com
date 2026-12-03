@@ -1,0 +1,13 @@
+/* Professional Headshot Generator. Builds on pet.css classes. */
+.hs-looks { display: grid; grid-template-columns: 1fr; gap: 0.6rem; }
+.hs-look { align-items: center; }
+.hs-swatch { flex: 0 0 auto; width: 56px; height: 56px; border-radius: 10px; border: 1px solid var(--line); }
+.hs-look-text { display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; }
+.hs-look-text strong { line-height: 1.2; }
+.hs-look-text small { color: var(--muted); font-size: 0.85rem; line-height: 1.3; font-weight: 400; }
+.hs-unlock { margin-top: 1rem; padding: 1rem; border: 2px solid var(--black); background: var(--sand); }
+.hs-unlock p { margin: 0 0 0.7rem; }
+.hs-unlock[hidden] { display: none !important; }
+@media (min-width: 800px) {
+  .hs-looks { grid-template-columns: 1fr 1fr; }
+}

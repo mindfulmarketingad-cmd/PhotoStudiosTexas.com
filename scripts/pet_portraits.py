@@ -49,7 +49,33 @@ FAQ = [
 ]
 
 
+# Real outputs of the tool, all made from assets/pet-styles/original.jpg.
+EXAMPLE_IDS = [
+    "bold-line", "cartoon", "watercolor", "warm-illustration",
+    "oil-painting", "ink-sketch", "marble", "amigurumi",
+]
+
+
 class PetMixin:
+    def _pet_examples(self, data: dict) -> str:
+        by_id = {style["id"]: style for style in data["styles"]}
+        figures = [
+            '<figure class="pet-example pet-example-original">'
+            '<img src="/images/pet-styles/original.jpg" alt="Original photo of a golden puppy with a red collar" '
+            'width="512" height="512" loading="lazy" decoding="async">'
+            '<figcaption>Original photo</figcaption></figure>'
+        ]
+        for style_id in EXAMPLE_IDS:
+            style = by_id[style_id]
+            figures.append(
+                f'<figure class="pet-example">'
+                f'<img src="/images/pet-styles/{style_id}.jpg" '
+                f'alt="{esc(style["name"] + " style portrait of the same puppy")}" '
+                f'width="512" height="512" loading="lazy" decoding="async">'
+                f'<figcaption>{esc(style["name"])}</figcaption></figure>'
+            )
+        return "".join(figures)
+
     def _pet_data(self) -> dict:
         return json.loads(STYLES_PATH.read_text(encoding="utf-8"))
 
@@ -88,6 +114,10 @@ class PetMixin:
             if not source.is_file():
                 raise SystemExit(f"Missing pet style thumbnail {source}")
             shutil.copyfile(source, thumb_dir / source.name)
+        original = THUMB_SRC / "original.jpg"
+        if not original.is_file():
+            raise SystemExit(f"Missing pet example original {original}")
+        shutil.copyfile(original, thumb_dir / original.name)
         asset_dir = self._dist() / "assets" / "pet-portraits"
         asset_dir.mkdir(parents=True, exist_ok=True)
         for name in ("pet.css", "pet.js"):
@@ -117,11 +147,16 @@ class PetMixin:
       <label class="btn btn-orange pet-upload" for="pet-file">Upload photo</label>
       <input class="pet-file" id="pet-file" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp">
       <p class="pet-note">JPG, PNG, or WebP, up to 8 MB. The first 3 portraits are free and include a watermark.</p>
+      <ul class="pet-tips" aria-label="Photo tips">
+        <li>One pet, with the face clearly visible</li>
+        <li>Good light, no heavy blur</li>
+        <li>A straight-on or slightly angled shot works best</li>
+      </ul>
     </div>
     <div class="pet-step" id="pet-step-email" hidden>
       <div class="pet-preview-row"><img id="pet-preview" alt="Your uploaded pet photo" width="120" height="120"></div>
-      <h2>Where should we send the portrait?</h2>
-      <p>We save the email before generating so your free portraits and credits stay on this address. No password.</p>
+      <h2>Enter your email to continue</h2>
+      <p>We save the email before generating so your free portraits and credits stay on this address. No password. We do not email the finished portrait. You download it on this page.</p>
       <form id="pet-email-form">
         <label class="pet-field" for="pet-email">Email
           <input id="pet-email" name="email" type="email" autocomplete="email" required maxlength="200" placeholder="you@email.com">
@@ -146,13 +181,17 @@ class PetMixin:
         <ul class="pet-cats" aria-label="Style categories">{self._pet_cats(data)}</ul>
         <div class="pet-grid">{self._pet_cards(data)}</div>
       </div>
-      <div class="pet-actions">
+      <div class="pet-actions pet-actions-sticky">
         <button type="button" class="btn btn-orange" id="pet-generate" disabled>Generate portrait</button>
       </div>
+      <div class="pet-progress" id="pet-progress" hidden aria-hidden="true"><span class="pet-progress-bar"></span></div>
     </div>
     <div class="pet-step" id="pet-step-result" hidden>
       <h2>Your portrait</h2>
-      <figure class="pet-result"><img id="pet-result-img" alt="Your pet portrait" width="512" height="512"></figure>
+      <div class="pet-compare">
+        <figure class="pet-result pet-before"><img id="pet-result-before" alt="Your original photo" width="512" height="512"><figcaption>Your photo</figcaption></figure>
+        <figure class="pet-result"><img id="pet-result-img" alt="Your pet portrait" width="512" height="512"><figcaption id="pet-result-caption">Portrait</figcaption></figure>
+      </div>
       <p class="pet-result-note" id="pet-watermark-note">This free portrait includes a Photo Studios Texas watermark. Credits remove it.</p>
       <p class="pet-balance" data-pet-balance></p>
       <div class="pet-actions">
@@ -160,6 +199,10 @@ class PetMixin:
         <button type="button" class="btn" id="pet-another">Make another style</button>
         <button type="button" class="btn" id="pet-start-over">Upload a different photo</button>
       </div>
+    </div>
+    <div class="pet-gallery" id="pet-gallery-wrap" hidden>
+      <h3>Your portraits this visit</h3>
+      <ul class="pet-gallery-list" id="pet-gallery"></ul>
     </div>
     <div class="pet-step pet-paywall" id="pet-step-paywall" hidden>
       <h2>You've used the 3 free portraits</h2>
@@ -175,6 +218,18 @@ class PetMixin:
   </div>
 </div>
 <div class="wrap">
+  <section class="section-block" id="examples"><h2>Example portraits</h2>
+    <p>Every portrait below was made by this tool from the one puppy photo shown first. Your results depend on your photo, and the pet stays the subject.</p>
+    <div class="pet-examples">{self._pet_examples(data)}</div>
+  </section>
+  <section class="section-block" id="reviews"><h2>What Customers Say</h2>
+    <div class="pet-reviews">
+      <figure class="pet-review">
+        <blockquote><p>My daughter loved the cartoon portrait of our Rottweiler, Peanut.</p></blockquote>
+        <figcaption>Customer review</figcaption>
+      </figure>
+    </div>
+  </section>
   <section class="section-block"><h2>How it works</h2><ol class="pet-steps">{steps}</ol></section>
   <section class="section-block" id="pricing"><h2>Pricing</h2>
     <p>One-time packs. One credit makes one portrait. Credits never expire. There is no subscription. The first three portraits on an email are free and watermarked. Each button opens Stripe. After you pay, you return here and the credits are applied to your email shortly.</p>

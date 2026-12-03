@@ -1,0 +1,52 @@
+{
+  "freeLimit": 2,
+  "pack": {
+    "credits": 10,
+    "amount": 999,
+    "price": "$9.99"
+  },
+  "looks": [
+    {
+      "id": "corporate-gray",
+      "name": "Corporate Gray",
+      "blurb": "Neutral gray studio backdrop with a dark business suit.",
+      "swatch": "#8a8d91",
+      "prompt": "Neutral mid-gray studio backdrop, dark navy business suit jacket with a crisp collared shirt."
+    },
+    {
+      "id": "clean-white",
+      "name": "Clean White",
+      "blurb": "Bright white background with a smart blazer. Good for LinkedIn.",
+      "swatch": "#f5f5f2",
+      "prompt": "Clean bright white seamless background, smart tailored blazer over a simple top, fresh and approachable."
+    },
+    {
+      "id": "modern-office",
+      "name": "Modern Office",
+      "blurb": "Softly blurred modern office behind you.",
+      "swatch": "#b9c4cf",
+      "prompt": "Softly blurred bright modern office background with large windows, professional business attire."
+    },
+    {
+      "id": "outdoor-natural",
+      "name": "Outdoor Natural Light",
+      "blurb": "Soft daylight and blurred greenery.",
+      "swatch": "#7e9b6e",
+      "prompt": "Outdoors in soft natural daylight, blurred green trees and warm bokeh in the background, smart casual blazer."
+    },
+    {
+      "id": "dark-editorial",
+      "name": "Dark Editorial",
+      "blurb": "Charcoal backdrop with moody rim light.",
+      "swatch": "#2b2b2e",
+      "prompt": "Dark charcoal studio backdrop, soft dramatic rim lighting, tailored black blazer, confident editorial look."
+    },
+    {
+      "id": "black-white",
+      "name": "Black & White Classic",
+      "blurb": "Timeless black and white studio portrait.",
+      "swatch": "linear-gradient(135deg,#111,#ddd)",
+      "prompt": "Classic black-and-white studio portrait, soft contrast, plain gray backdrop, tailored dark jacket."
+    }
+  ]
+}
