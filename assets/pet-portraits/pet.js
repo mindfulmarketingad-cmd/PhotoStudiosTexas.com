@@ -11,16 +11,106 @@
     image: "",
     style: "",
     account: null,
+    gallery: [],
     busy: false
   };
 
   function $(id) { return document.getElementById(id); }
 
-  function show(step) {
+  var DEFAULT_STYLE = "bold-line";
+  var progressTimer = null;
+
+  function show(step, move) {
     ["upload", "email", "style", "result", "paywall"].forEach(function (name) {
       var el = $("pet-step-" + name);
       if (el) el.hidden = name !== step;
     });
+    var gallery = $("pet-gallery-wrap");
+    if (gallery) gallery.hidden = !(state.gallery.length && (step === "style" || step === "result"));
+    if (step === "style" && !state.style) pickStyle(DEFAULT_STYLE);
+    if (move) {
+      var current = $("pet-step-" + step);
+      var heading = current && (current.querySelector("h2") || current);
+      if (heading) {
+        heading.setAttribute("tabindex", "-1");
+        heading.focus({ preventScroll: true });
+      }
+      if (current && current.scrollIntoView) current.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
+  function pickStyle(id) {
+    var card = app.querySelector('[data-style="' + id + '"]');
+    if (!card) return;
+    state.style = id;
+    app.querySelectorAll("[data-style]").forEach(function (el) {
+      el.setAttribute("aria-pressed", el === card ? "true" : "false");
+    });
+    $("pet-generate").disabled = state.busy;
+  }
+
+  function styleName(id) {
+    var card = app.querySelector('[data-style="' + id + '"] span');
+    return card ? card.textContent : "Portrait";
+  }
+
+  function startProgress(name) {
+    var bar = $("pet-progress");
+    var steps = [
+      [0, "Sending your photo…"],
+      [5, "Painting your " + name + " portrait…"],
+      [25, "Still working. Busy times can take up to a minute."],
+      [45, "Almost there. Please keep this page open."]
+    ];
+    var started = Date.now();
+    bar.hidden = false;
+    function tick() {
+      var seconds = (Date.now() - started) / 1000;
+      var message = steps[0][1];
+      steps.forEach(function (item) { if (seconds >= item[0]) message = item[1]; });
+      setStatus(message);
+    }
+    tick();
+    progressTimer = setInterval(tick, 1000);
+  }
+
+  function stopProgress() {
+    clearInterval(progressTimer);
+    progressTimer = null;
+    $("pet-progress").hidden = true;
+  }
+
+  function showResult(item) {
+    $("pet-result-img").src = item.src;
+    $("pet-result-img").alt = "Your " + item.name + " pet portrait";
+    $("pet-result-before").src = state.image;
+    $("pet-result-caption").textContent = item.name;
+    var download = $("pet-download");
+    download.href = item.src + "&download=1";
+    download.textContent = item.watermarked ? "Download watermarked portrait" : "Download full resolution";
+    $("pet-watermark-note").hidden = !item.watermarked;
+    show("result", true);
+  }
+
+  function addToGallery(item) {
+    state.gallery.push(item);
+    var list = $("pet-gallery");
+    var li = document.createElement("li");
+    var button = document.createElement("button");
+    var img = document.createElement("img");
+    button.type = "button";
+    button.setAttribute("aria-label", "Open your " + item.name + " portrait");
+    img.src = item.src;
+    img.alt = "";
+    img.width = 96;
+    img.height = 96;
+    var label = document.createElement("span");
+    label.textContent = item.name;
+    button.appendChild(img);
+    button.appendChild(label);
+    button.addEventListener("click", function () { showResult(item); });
+    li.appendChild(button);
+    list.appendChild(li);
   }
 
   function setStatus(message, kind) {
@@ -113,11 +203,11 @@
   function afterPhoto() {
     setStatus("");
     if (state.token) {
-      show("style");
+      show("style", true);
       paintBalance();
       refreshAccount();
     } else {
-      show("email");
+      show("email", true);
     }
   }
 
@@ -187,7 +277,7 @@
       state.account = data.account || null;
       paintBalance();
       setStatus("");
-      show("style");
+      show("style", true);
     }).catch(function () {
       state.busy = false;
       setStatus("The email could not be saved. Try again.", "error");
@@ -206,11 +296,7 @@
     }
     var style = event.target.closest("[data-style]");
     if (style && app.contains(style)) {
-      state.style = style.getAttribute("data-style");
-      app.querySelectorAll("[data-style]").forEach(function (el) {
-        el.setAttribute("aria-pressed", el === style ? "true" : "false");
-      });
-      $("pet-generate").disabled = false;
+      pickStyle(style.getAttribute("data-style"));
     }
     if (event.target.id === "pet-change-email" || event.target.id === "pet-change-email-2") {
       event.preventDefault();
@@ -220,20 +306,17 @@
     }
     if (event.target.id === "pet-change-photo" || event.target.id === "pet-another") {
       event.preventDefault();
-      show(state.image ? "style" : "upload");
-      if (event.target.id === "pet-another") {
-        state.style = "";
-        app.querySelectorAll("[data-style]").forEach(function (el) { el.setAttribute("aria-pressed", "false"); });
-        $("pet-generate").disabled = true;
-        show("style");
-      }
+      if (event.target.id === "pet-another") show("style", true);
+      else show(state.image ? "style" : "upload", true);
     }
     if (event.target.id === "pet-start-over") {
       event.preventDefault();
       state.image = "";
       state.style = "";
+      state.gallery = [];
+      $("pet-gallery").innerHTML = "";
       sessionStorage.removeItem(PHOTO_KEY);
-      show("upload");
+      show("upload", true);
     }
     if (event.target.id === "pet-back") {
       event.preventDefault();
@@ -248,9 +331,12 @@
     if (!state.style) { setStatus("Choose a style.", "error"); return; }
     state.busy = true;
     $("pet-generate").disabled = true;
-    setStatus("Making the portrait… this can take up to a minute.");
-    api("/api/pet-generate/", { token: state.token, style: state.style, image: state.image }).then(function (data) {
+    var chosen = state.style;
+    var chosenName = styleName(chosen);
+    startProgress(chosenName);
+    api("/api/pet-generate/", { token: state.token, style: chosen, image: state.image }).then(function (data) {
       state.busy = false;
+      stopProgress();
       $("pet-generate").disabled = !state.style;
       if (data.account) state.account = data.account;
       paintBalance();
@@ -264,16 +350,13 @@
         return;
       }
       var src = "/api/pet-image/?id=" + encodeURIComponent(data.id) + "&token=" + encodeURIComponent(state.token);
-      $("pet-result-img").src = src;
-      $("pet-result-img").alt = "Your pet portrait";
-      var download = $("pet-download");
-      download.href = src + "&download=1";
-      download.textContent = data.watermarked ? "Download watermarked portrait" : "Download full resolution";
-      $("pet-watermark-note").hidden = !data.watermarked;
+      var item = { src: src, name: chosenName, watermarked: !!data.watermarked };
       setStatus("");
-      show("result");
+      addToGallery(item);
+      showResult(item);
     }).catch(function () {
       state.busy = false;
+      stopProgress();
       $("pet-generate").disabled = false;
       setStatus("The portrait did not finish. Try again.", "error");
     });

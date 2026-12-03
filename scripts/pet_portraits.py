@@ -147,11 +147,16 @@ class PetMixin:
       <label class="btn btn-orange pet-upload" for="pet-file">Upload photo</label>
       <input class="pet-file" id="pet-file" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp">
       <p class="pet-note">JPG, PNG, or WebP, up to 8 MB. The first 3 portraits are free and include a watermark.</p>
+      <ul class="pet-tips" aria-label="Photo tips">
+        <li>One pet, with the face clearly visible</li>
+        <li>Good light, no heavy blur</li>
+        <li>A straight-on or slightly angled shot works best</li>
+      </ul>
     </div>
     <div class="pet-step" id="pet-step-email" hidden>
       <div class="pet-preview-row"><img id="pet-preview" alt="Your uploaded pet photo" width="120" height="120"></div>
-      <h2>Where should we send the portrait?</h2>
-      <p>We save the email before generating so your free portraits and credits stay on this address. No password.</p>
+      <h2>Enter your email to continue</h2>
+      <p>We save the email before generating so your free portraits and credits stay on this address. No password. We do not email the finished portrait. You download it on this page.</p>
       <form id="pet-email-form">
         <label class="pet-field" for="pet-email">Email
           <input id="pet-email" name="email" type="email" autocomplete="email" required maxlength="200" placeholder="you@email.com">
@@ -176,13 +181,17 @@ class PetMixin:
         <ul class="pet-cats" aria-label="Style categories">{self._pet_cats(data)}</ul>
         <div class="pet-grid">{self._pet_cards(data)}</div>
       </div>
-      <div class="pet-actions">
+      <div class="pet-actions pet-actions-sticky">
         <button type="button" class="btn btn-orange" id="pet-generate" disabled>Generate portrait</button>
       </div>
+      <div class="pet-progress" id="pet-progress" hidden aria-hidden="true"><span class="pet-progress-bar"></span></div>
     </div>
     <div class="pet-step" id="pet-step-result" hidden>
       <h2>Your portrait</h2>
-      <figure class="pet-result"><img id="pet-result-img" alt="Your pet portrait" width="512" height="512"></figure>
+      <div class="pet-compare">
+        <figure class="pet-result pet-before"><img id="pet-result-before" alt="Your original photo" width="512" height="512"><figcaption>Your photo</figcaption></figure>
+        <figure class="pet-result"><img id="pet-result-img" alt="Your pet portrait" width="512" height="512"><figcaption id="pet-result-caption">Portrait</figcaption></figure>
+      </div>
       <p class="pet-result-note" id="pet-watermark-note">This free portrait includes a Photo Studios Texas watermark. Credits remove it.</p>
       <p class="pet-balance" data-pet-balance></p>
       <div class="pet-actions">
@@ -190,6 +199,10 @@ class PetMixin:
         <button type="button" class="btn" id="pet-another">Make another style</button>
         <button type="button" class="btn" id="pet-start-over">Upload a different photo</button>
       </div>
+    </div>
+    <div class="pet-gallery" id="pet-gallery-wrap" hidden>
+      <h3>Your portraits this visit</h3>
+      <ul class="pet-gallery-list" id="pet-gallery"></ul>
     </div>
     <div class="pet-step pet-paywall" id="pet-step-paywall" hidden>
       <h2>You've used the 3 free portraits</h2>
@@ -206,7 +219,7 @@ class PetMixin:
 </div>
 <div class="wrap">
   <section class="section-block" id="examples"><h2>Example portraits</h2>
-    <p>Every portrait below was made by this tool from the one puppy photo on the left. Your results depend on your photo, and the pet stays the subject.</p>
+    <p>Every portrait below was made by this tool from the one puppy photo shown first. Your results depend on your photo, and the pet stays the subject.</p>
     <div class="pet-examples">{self._pet_examples(data)}</div>
   </section>
   <section class="section-block" id="reviews"><h2>What Customers Say</h2>

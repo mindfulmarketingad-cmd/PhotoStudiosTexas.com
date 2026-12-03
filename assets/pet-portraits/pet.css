@@ -128,3 +128,25 @@
   .pet-example-original img { max-height: none; aspect-ratio: auto; flex: 1 1 0; height: 0; min-height: 0; object-fit: cover; }
   .pet-preview-row img { width: 120px; height: 120px; }
 }
+
+.pet-tips { margin: 0.8rem 0 0; padding-left: 1.2rem; color: var(--muted); }
+.pet-compare { display: grid; grid-template-columns: 1fr; gap: 0.8rem; }
+.pet-compare figure { margin: 0; }
+.pet-compare figcaption { margin-top: 0.35rem; font-weight: 700; }
+.pet-before img { max-height: 40vh; object-fit: contain; }
+.pet-actions-sticky { position: sticky; bottom: 0; z-index: 2; background: #fff; padding: 0.7rem 0; border-top: 1px solid var(--line); }
+.pet-progress { height: 6px; background: var(--sand); overflow: hidden; margin-top: 0.4rem; }
+.pet-progress-bar { display: block; height: 100%; width: 40%; background: var(--orange); animation: pet-slide 1.3s ease-in-out infinite; }
+@keyframes pet-slide { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+@media (prefers-reduced-motion: reduce) { .pet-progress-bar { animation: none; width: 100%; } }
+.pet-progress[hidden], .pet-gallery[hidden] { display: none !important; }
+.pet-gallery { margin-top: 1.2rem; padding-top: 0.8rem; border-top: 1px solid var(--line); }
+.pet-gallery h3 { margin: 0 0 0.6rem; }
+.pet-gallery-list { list-style: none; margin: 0; padding: 0; display: flex; gap: 0.6rem; overflow-x: auto; }
+.pet-gallery-list button { font: inherit; background: #fff; border: 1px solid var(--line); padding: 0.3rem; cursor: pointer; display: flex; flex-direction: column; gap: 0.25rem; text-align: left; width: 104px; }
+.pet-gallery-list img { width: 96px; height: 96px; object-fit: cover; }
+.pet-gallery-list span { font-size: 0.85rem; font-weight: 700; line-height: 1.2; }
+@media (min-width: 800px) {
+  .pet-compare { grid-template-columns: 1fr 1fr; align-items: start; }
+  .pet-before img { max-height: none; object-fit: cover; }
+}
