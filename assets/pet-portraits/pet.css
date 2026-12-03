@@ -1,6 +1,9 @@
 /* Custom pet portraits. Mobile first. No ad slots in this tool. */
 .pet-hero { padding: 1.2rem 0 0.4rem; }
 .pet-hero h1 { max-width: 16ch; }
+.pet-paid { border: 2px solid var(--black); background: var(--sand); padding: 1rem 1.1rem; margin: 0 0 1rem; }
+.pet-paid h2 { margin-top: 0; }
+.pet-paid[hidden] { display: none !important; }
 .pet-tool {
   border: 2px solid var(--black);
   background: #fff;

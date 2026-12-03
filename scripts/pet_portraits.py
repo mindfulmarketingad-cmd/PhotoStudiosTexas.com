@@ -108,6 +108,10 @@ class PetMixin:
   <h1>Custom Pet Portraits</h1>
   <hr class="rule">
   <p class="lede">Upload a photo of your pet and turn it into a portrait in a style you choose. The first three are free.</p>
+  <div class="pet-paid" id="pet-paid" hidden>
+    <h2>Payment received</h2>
+    <p id="pet-paid-copy">Your payment was received. Credits will be applied to your email shortly. This page does not add them automatically.</p>
+  </div>
   <div class="pet-tool" id="pet-app">
     <div class="pet-step pet-drop" id="pet-step-upload">
       <label class="btn btn-orange pet-upload" for="pet-file">Upload photo</label>
@@ -159,10 +163,10 @@ class PetMixin:
     </div>
     <div class="pet-step pet-paywall" id="pet-step-paywall" hidden>
       <h2>You've used the 3 free portraits</h2>
-      <p>Buy a one-time credit pack to keep going. Paid portraits have no watermark and download at full size. Credits never expire, and this is not a subscription.</p>
+      <p>Buy a one-time credit pack to keep going. Paid portraits have no watermark and download at full size. Credits never expire, and this is not a subscription. Payment opens Stripe, and credits are applied to your email after the payment is confirmed.</p>
       <div class="pet-prices">
-        <article class="pet-price"><p class="pet-kicker">Starter</p><p class="price">$12</p><p>150 credits · 8¢ a portrait</p><button type="button" class="btn btn-orange" data-pack="starter">Buy Starter</button></article>
-        <article class="pet-price is-best"><p class="pet-kicker">Standard · best value</p><p class="price">$25</p><p>350 credits · about 7¢ a portrait</p><button type="button" class="btn btn-orange" data-pack="standard">Buy Standard</button></article>
+        <article class="pet-price"><p class="pet-kicker">Starter</p><p class="price">$12</p><p>150 credits · 8¢ a portrait</p><a class="btn btn-orange" data-pack="starter" href="https://buy.stripe.com/aFa8wR9m46S7gqoa5i5kk04">Buy Starter</a></article>
+        <article class="pet-price is-best"><p class="pet-kicker">Standard · best value</p><p class="price">$25</p><p>350 credits · about 7¢ a portrait</p><a class="btn btn-orange" data-pack="standard" href="https://buy.stripe.com/bJebJ37dW4JZ8XW1yM5kk05">Buy Standard</a></article>
       </div>
       <p class="pet-actions"><button type="button" class="btn" id="pet-back">Back to styles</button></p>
     </div>
@@ -173,10 +177,10 @@ class PetMixin:
 <div class="wrap">
   <section class="section-block"><h2>How it works</h2><ol class="pet-steps">{steps}</ol></section>
   <section class="section-block" id="pricing"><h2>Pricing</h2>
-    <p>One-time packs. One credit makes one portrait. Credits never expire. There is no subscription. The first three portraits on an email are free and watermarked.</p>
+    <p>One-time packs. One credit makes one portrait. Credits never expire. There is no subscription. The first three portraits on an email are free and watermarked. Each button opens Stripe. After you pay, you return here and the credits are applied to your email shortly.</p>
     <div class="pet-prices">
-      <article class="pet-price"><p class="pet-kicker">Starter</p><p class="price">$12 <span>one time</span></p><p>150 portraits. Eight cents each.</p><button type="button" class="btn btn-orange" data-pack="starter">Buy Starter — $12</button></article>
-      <article class="pet-price is-best"><p class="pet-kicker">Standard</p><p class="price">$25 <span>one time</span></p><p>350 portraits. About seven cents each. Best value.</p><button type="button" class="btn btn-orange" data-pack="standard">Buy Standard — $25</button></article>
+      <article class="pet-price"><p class="pet-kicker">Starter</p><p class="price">$12 <span>one time</span></p><p>150 portraits. Eight cents each.</p><a class="btn btn-orange" data-pack="starter" href="https://buy.stripe.com/aFa8wR9m46S7gqoa5i5kk04">Buy Starter — $12</a></article>
+      <article class="pet-price is-best"><p class="pet-kicker">Standard</p><p class="price">$25 <span>one time</span></p><p>350 portraits. About seven cents each. Best value.</p><a class="btn btn-orange" data-pack="standard" href="https://buy.stripe.com/bJebJ37dW4JZ8XW1yM5kk05">Buy Standard — $25</a></article>
     </div>
   </section>
   <section class="section-block" id="faq"><h2>Frequently asked questions</h2><dl class="faq">{faq_html}</dl></section>

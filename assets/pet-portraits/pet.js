@@ -280,31 +280,27 @@
   });
 
   document.addEventListener("click", function (event) {
-    var button = event.target.closest("[data-pack]");
-    if (!button || button.disabled) return;
-    if (!state.token) {
-      show("email");
-      setStatus("Enter your email, then choose a pack.", "error");
-      $("pet-email").focus();
-      return;
-    }
-    button.disabled = true;
-    setStatus("Opening secure checkout…");
-    api("/api/pet-checkout/", { token: state.token, pack: button.getAttribute("data-pack") }).then(function (data) {
-      button.disabled = false;
-      if (data.url) {
-        window.location.href = data.url;
-        return;
-      }
-      setStatus(data.error || "Checkout is not available yet.", "error");
-    }).catch(function () {
-      button.disabled = false;
-      setStatus("Checkout could not be opened.", "error");
-    });
+    var link = event.target.closest("a[data-pack]");
+    if (!link || !state.email) return;
+    var url = new URL(link.getAttribute("href"), window.location.href);
+    url.searchParams.set("prefilled_email", state.email);
+    link.href = url.toString();
   });
 
   var params = new URLSearchParams(window.location.search);
-  if (params.get("checkout") === "cancel") setStatus("Checkout canceled. Your credits were not changed.", "error");
+  var paidPack = params.get("paid");
+  var paidNames = {
+    starter: "Starter pack ($12 for 150 credits)",
+    standard: "Standard pack ($25 for 350 credits)"
+  };
+  if (paidNames[paidPack] && params.get("session_id")) {
+    var paidBox = $("pet-paid");
+    if (paidBox) {
+      paidBox.hidden = false;
+      $("pet-paid-copy").textContent = "Your " + paidNames[paidPack] + " payment was received. Credits will be applied to your email shortly. This page cannot add them automatically.";
+    }
+    setStatus("Payment received. Credits will be applied shortly.", "ok");
+  }
   try { state.image = sessionStorage.getItem(PHOTO_KEY) || ""; } catch (e) { state.image = ""; }
   if (state.image) {
     ["pet-preview", "pet-preview-style"].forEach(function (id) {
@@ -312,19 +308,7 @@
       if (img) img.src = state.image;
     });
   }
-  if (state.token && state.image && params.get("checkout") !== "success") show("style");
+  if (state.token && state.image) show("style");
   paintBalance();
   if (state.token) refreshAccount();
-
-  if (params.get("checkout") === "success" && params.get("session_id") && state.token) {
-    show(state.image ? "style" : "upload");
-    setStatus("Checking the payment…");
-    api("/api/pet-confirm/", { token: state.token, sessionId: params.get("session_id") }).then(function (data) {
-      if (data.account) state.account = data.account;
-      paintBalance();
-      if (data.ok && !data.pending) setStatus("Credits added. Pick a style and generate without a watermark.", "ok");
-      else if (data.pending) setStatus("Payment is still processing. Refresh in a moment.", "error");
-      else setStatus(data.error || "The payment could not be confirmed yet.", "error");
-    });
-  }
 })();

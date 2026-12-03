@@ -162,7 +162,7 @@ class TrustMixin:
   <ul class="plain-list">
     <li>Upload a photo you have the right to use. Do not upload illegal content or a photo of someone else's pet without permission.</li>
     <li>The first three portraits for an email address are free and include a visible Photo Studios Texas watermark. The count is kept on our server.</li>
-    <li>More portraits use a one-time credit pack. One credit makes one portrait. Credits do not expire and are not a subscription.</li>
+    <li>More portraits use a one-time credit pack paid on Stripe's payment page. One credit makes one portrait. Credits do not expire and are not a subscription. The return page confirms that the payment was received. Credits are applied to that email after the payment is confirmed, not by the browser.</li>
     <li>Paid portraits have no watermark and download at the full size the model produced.</li>
     <li>A failed generation does not use up a free portrait or a credit.</li>
     <li>You keep the rights to your photo. You may use the finished portrait for personal use. Results come from an AI model and can miss details.</li>

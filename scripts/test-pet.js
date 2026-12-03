@@ -8,14 +8,10 @@ const assert = require("assert");
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "pet-store-"));
 process.env.PET_STORE_DIR = dir;
 process.env.PET_TOKEN_SECRET = "test-secret";
-process.env.STRIPE_SECRET_KEY = "sk_test_123";
-process.env.STRIPE_WEBHOOK_SECRET = "whsec_test_secret_value_1234567890";
 
 const { signToken, readToken } = require("../lib/pet/token");
 const { reserveGeneration, releaseGeneration, grantPack, publicAccount } = require("../lib/pet/credits");
 const { decodeUpload, watermark } = require("../lib/pet/image");
-const { fulfill } = require("../api/pet-webhook");
-const Stripe = require("stripe");
 
 async function main() {
   const email = "pet-test@example.com";
@@ -60,34 +56,7 @@ async function main() {
   fs.writeFileSync(out, marked);
   console.log("watermark", out, marked.length);
 
-  const stripe = new Stripe("sk_test_123");
-  const session = {
-    id: "cs_test_webhook_1",
-    payment_status: "paid",
-    customer_email: email,
-    metadata: { product: "pet-portraits", pack: "standard", email, credits: "350" },
-  };
-  const payload = JSON.stringify({
-    id: "evt_test_1",
-    object: "event",
-    type: "checkout.session.completed",
-    data: { object: session },
-  });
-  const header = stripe.webhooks.generateTestHeaderString({
-    payload,
-    secret: process.env.STRIPE_WEBHOOK_SECRET,
-  });
-  const event = stripe.webhooks.constructEvent(payload, header, process.env.STRIPE_WEBHOOK_SECRET);
-  assert.strictEqual(event.type, "checkout.session.completed");
-  assert.throws(() => stripe.webhooks.constructEvent(payload, header + "nope", process.env.STRIPE_WEBHOOK_SECRET));
-  const result = await fulfill(event.data.object);
-  assert.strictEqual(result.granted, true);
-  const account = publicAccount(await require("../lib/pet/store").getAccount(email));
-  assert.strictEqual(account.credits, 149 + 350);
-  const second = await fulfill(event.data.object);
-  assert.strictEqual(second.granted, false);
-
-  console.log("pet logic ok", { credits: account.credits, freeUsed: account.freeUsed });
+  console.log("pet logic ok", { credits: spent.account.credits, freeUsed: spent.account.freeUsed });
 }
 
 main().catch((error) => {
