@@ -907,3 +907,7 @@ label { display: block; font-size: 0.9rem; font-weight: 700; margin: 0.7rem 0 0.
 .legal-page h2 { margin-top: 1.8rem; }
 .claim-links { margin-top: 1rem; font-size: 0.92rem; }
 .not-found h2 { margin-top: 1.4rem; }
+
+.tool-list { list-style: none; padding-left: 0; margin: 1.2rem 0 0; }
+.tool-list li { margin: 0.7rem 0; font-size: 1.1rem; line-height: 1.45; }
+.tool-list a { font-weight: 700; }

@@ -516,10 +516,8 @@ class ExtrasMixin:
             self.write_page(path, self.layout(
                 f'{tool["title"]} | PhotoStudiosTexas', tool["description"], path, body, "tools",
                 [self.breadcrumb_schema(crumbs, path), app, faq_schema], extra_head=extra))
-        cards = "".join(
-            f'<a class="studio-card service-card tool-card" href="/tools/{t["slug"]}/"><div class="card-body">'
-            f'<p class="eyebrow">Free tool</p><h3>{esc(t["name"])}</h3><p>{esc(t["blurb"])}</p>'
-            f'<span class="btn btn-orange">Open tool</span></div></a>' for t in TOOLS)
+        tool_list = "".join(
+            f'<li><a href="/tools/{t["slug"]}/">{esc(t["name"])}</a>: {esc(t["blurb"])}</li>' for t in TOOLS)
         path = "/tools/"
         crumbs = [("Home", "/"), ("Free tools", None)]
         body = f"""<div class="wrap page-head">
@@ -528,7 +526,7 @@ class ExtrasMixin:
   <h1>Free photo editing tools</h1>
   <hr class="rule">
   <p class="lede">{len(TOOLS)} simple photo tools that run in your browser. They are free, need no sign-up, add no watermark, and never upload your photos.</p>
-  <div class="card-grid">{cards}</div>
+  <ul class="plain-list tool-list">{tool_list}</ul>
   <section class="section-block"><h2>When to hire an editor instead</h2>
   <p>These tools handle quick jobs. For retouching, hand-cut backgrounds, and object removal, see <a href="/services/photo-editing/">Photo Editing &amp; Retouching</a>. For blurry, old, or low-resolution photos, see <a href="/services/photo-enhancement/">Photo Enhancement &amp; Upscaling</a>. Both are on the <a href="/services/">services page</a>.</p>
   <p>Want a portrait of your pet from a photo you already have? <a href="/custom-pet-portraits/">Custom Pet Portraits</a> turns it into a styled portrait. The first three are free.</p>
