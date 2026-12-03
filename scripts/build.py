@@ -37,6 +37,11 @@ EXAMPLES_DIR = ROOT / "assets" / "examples"
 EXAMPLE_URL = "/images/retouching"
 HERO_DIR = ROOT / "assets" / "hero"
 HERO_URL = "/images/hero"
+# Real tool outputs tiled behind the pet slide on the home page.
+HERO_PET_STYLES = [
+    "bold-line", "oil-painting", "cartoon", "amigurumi",
+    "watercolor", "marble", "warm-illustration", "ink-sketch",
+]
 
 
 def example_picture(item: dict, *, loading: str = "lazy") -> str:
@@ -615,22 +620,26 @@ class Site(DirectoryMixin, CategoryMixin, ExtrasMixin, GuidesMixin, TrustMixin, 
         )
         cities = "".join(self.city_card(city) for city in self.by_count)
         extra_head = (
-            '<link rel="preload" as="image" href="/images/pet-styles/oil-painting.jpg" fetchpriority="high">\n'
+            '<link rel="preload" as="image" href="/images/pet-styles/bold-line.jpg" fetchpriority="high">\n'
+        )
+        pet_mosaic = "".join(
+            f'<img src="/images/pet-styles/{style_id}.jpg" alt="" width="512" height="512" '
+            f'decoding="async"{" fetchpriority=\"high\"" if i == 0 else ""}>'
+            for i, style_id in enumerate(HERO_PET_STYLES)
         )
         body = f"""<!-- Studio slide photo: Alexander Dummer, "Photographic studio", Unsplash (https://unsplash.com/photos/aS4Duj2j7r4). Published 16 August 2016. License: CC0 1.0 Public Domain. -->
 <section class="hero-slider" id="hero-slider" aria-roledescription="carousel" aria-label="Featured">
   <div class="hero-slider-viewport">
     <div class="home-hero hero-slide hero-slide-pet is-active" id="hero-slide-1" role="group" aria-roledescription="slide" aria-label="1 of 2">
-      <div class="hero-pet-visual">
-        <img src="/images/pet-styles/oil-painting.jpg" alt="" width="512" height="512" fetchpriority="high" decoding="async">
-      </div>
+      <div class="hero-pet-mosaic" aria-hidden="true">{pet_mosaic}</div>
+      <div class="hero-pet-overlay" aria-hidden="true"></div>
       <div class="wrap home-hero-content">
         <p class="eyebrow">Custom pet portraits</p>
         <p class="hero-display">Turn your pet photo into art</p>
         <hr class="rule">
         <p class="lede">Upload a photo of your pet and get a portrait in a style you choose. The first 3 tries are free.</p>
         <div class="hero-actions">
-          <a class="btn btn-orange" href="/custom-pet-portraits/">Upload Your Pet Photo</a>
+          <a class="btn btn-orange btn-try" href="/custom-pet-portraits/" aria-label="Try now: make a custom pet portrait">Try Now <span aria-hidden="true">→</span></a>
         </div>
       </div>
     </div>
