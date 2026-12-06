@@ -160,6 +160,27 @@
     if (q.get("type") === "removal") { claim.elements.request.value = "Remove this listing"; }
   }
 
+  // Stripe Payment Link success redirect (/?claim=success).
+  if (/[?&]claim=success\b/.test(window.location.search)) {
+    var note = document.createElement("div");
+    note.className = "claim-notice";
+    note.setAttribute("role", "status");
+    note.textContent = "Thank you! Your listing payment went through. We'll email your private edit link to the address you used at checkout (check spam if you don't see it).";
+    document.body.insertBefore(note, document.body.firstChild);
+  }
+
+  // Claim page: tag the Stripe Payment Link with the listing so we know which listing was paid for.
+  var payBtn = document.getElementById("claim-pay");
+  if (payBtn) {
+    var cq = new URLSearchParams(window.location.search);
+    var m = /^\/tx\/([a-z0-9-]+)\/([a-z0-9-]+)\/?$/.exec(cq.get("url") || "");
+    if (m) {
+      var u = new URL(payBtn.href);
+      u.searchParams.set("client_reference_id", (m[1] + "--" + m[2]).slice(0, 190));
+      payBtn.href = u.toString();
+    }
+  }
+
   function initLightbox() {
     var box = document.createElement("div");
     box.className = "lightbox";

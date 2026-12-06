@@ -1212,6 +1212,8 @@ class Site(DirectoryMixin, CategoryMixin, ExtrasMixin, GuidesMixin, TrustMixin, 
         shutil.copyfile(ROOT / "assets" / "blob-upload.js", assets / "blob-upload.js")
         shutil.copyfile(ROOT / "assets" / "directory.css", assets / "directory.css")
         shutil.copyfile(ROOT / "assets" / "directory.js", assets / "directory.js")
+        for name in ("claimed.js", "edit-listing.js", "admin-claims.js"):
+            shutil.copyfile(ROOT / "assets" / name, assets / name)
         city_images = ROOT / "assets" / "city-images"
         if city_images.is_dir():
             (DIST / "images" / "city").mkdir(parents=True, exist_ok=True)

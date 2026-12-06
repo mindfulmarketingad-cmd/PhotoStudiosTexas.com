@@ -932,6 +932,7 @@ class DirectoryMixin:
       {rating_line}
       {self.chips_html(studio, limit=8)}
       {self.actions_html(studio)}
+      <div id="owner-profile" data-path="{esc(studio["url_path"])}"></div>
       {self.glance_section(studio, info)}
       {self.website_section(info)}
       {self.studio_guide_line(studio, city)}
@@ -967,7 +968,8 @@ class DirectoryMixin:
         self.write_page(studio["url_path"], self.layout(
             title, " ".join(bits), studio["url_path"], body, "",
             [self.breadcrumb_schema(crumbs, studio["url_path"]), self.local_business(studio)],
-            image=image["og"] | {"src": image["og"].get("abs")}, directory=True))
+            image=image["og"] | {"src": image["og"].get("abs")}, directory=True,
+            extra_head='<script src="/assets/claimed.js" defer></script>'))
 
     def build_studios(self) -> None:
         self.prepare_directory()

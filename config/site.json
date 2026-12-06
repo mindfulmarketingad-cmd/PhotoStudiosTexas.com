@@ -11,5 +11,6 @@
   "featuredMinReviews": 15,
   "featuredPerCityCap": 2,
   "nearbyCityCount": 8,
-  "footerCityCount": 12
+  "footerCityCount": 12,
+  "STRIPE_CLAIM_PAYMENT_LINK": "https://buy.stripe.com/cNi8wR0PygsHgqoely5kk07"
 }

@@ -217,14 +217,41 @@ class TrustMixin:
   <p><a href="{self.claim_href()}">Claim or update your listing</a>, or <a href="{self.claim_href(removal=True)}">request removal</a>. We review requests and reply by email. Updating your Google Business Profile also fixes the next refresh of our data.</p>
 """)
 
+    def claim_payment_link(self) -> str:
+        import os
+        raw = (os.environ.get("STRIPE_CLAIM_PAYMENT_LINK") or str(self.config.get("STRIPE_CLAIM_PAYMENT_LINK") or "")).strip()
+        return raw if raw.startswith("https://") else ""
+
+    def claim_pricing_html(self) -> str:
+        link = self.claim_payment_link()
+        if link:
+            button = f'<a class="btn btn-orange" id="claim-pay" href="{esc(link)}" rel="noopener">Claim and edit your listing: $49.99/month</a>'
+            note = "You pay on Stripe's secure checkout page. Then send the form below with your studio and email so we can match your payment and send your edit link."
+        else:
+            button = '<span class="btn btn-ghost" aria-disabled="true">Online payment opens soon. Send the form below to claim your listing.</span>'
+            note = "Send the form below and we will reply with payment details."
+        return f"""<div class="claim-pricing" id="claim-pricing">
+    <p class="price-big">$49.99 <span>per month to claim and edit your listing</span></p>
+    <ul class="plain-list">
+      <li>A "Claimed" badge on your listing page</li>
+      <li>Edit your description, phone, email, address, rates, amenities, hours and social links</li>
+      <li>Upload your own photos</li>
+      <li>Updates go live after a quick review</li>
+    </ul>
+    <p>{button}</p>
+    <p class="note">{note} Billed monthly through Stripe. See the <a href="/terms/">Terms</a> and <a href="/refund-policy/">Refund Policy</a>.</p>
+  </div>"""
+
     def build_claim_pages(self) -> None:
+        self.build_owner_pages()
         crumbs = [("Home", "/"), ("Claim or update a listing", None)]
         path = "/claim-listing/"
         body = f"""<div class="wrap page-head">
   {self.crumbs(crumbs)}
   <h1>Claim, update or remove a listing</h1>
   <hr class="rule">
-  <p class="lede">Own or manage a photo studio in this directory? Tell us what to fix, or ask us to take the listing down. We reply by email, usually within 2 business days.</p>
+  <p class="lede">Own or manage a photo studio in this directory? Claim it to manage the listing yourself, or tell us what to fix, or ask us to take it down. We reply by email, usually within 2 business days.</p>
+  {self.claim_pricing_html()}
   <div class="split">
     <form id="claim-form" class="form-card" action="/api/submit/" method="post" data-pst-form data-has-files="0" data-subject="Listing request">
       <input type="hidden" name="kind" value="claim">
@@ -256,8 +283,9 @@ class TrustMixin:
     <aside class="panel">
       <h2>What happens next</h2>
       <ol class="plain-list">
-        <li>We email you from the address you give, to confirm you speak for the studio.</li>
-        <li>We update or remove the listing. Removals are made as soon as we confirm the request.</li>
+        <li>Claiming and editing is $49.99 per month. Pay with the button above, then send this form so we can match your payment to your listing.</li>
+        <li>We confirm you speak for the studio, then email you a private edit link for your listing.</li>
+        <li>Removals are free and are made as soon as we confirm the request.</li>
         <li>Your Google Business Profile also feeds our data, so keeping it current keeps this page current.</li>
       </ol>
       <p class="note">See the <a href="/disclaimer/">Directory Disclaimer</a> and <a href="/privacy/">Privacy Policy</a>. <a href="/cities/">Find your studio</a>.</p>
@@ -280,6 +308,74 @@ class TrustMixin:
 <script>if(/[?&]error=1/.test(location.search)){document.getElementById('thanks-title').textContent='We Could Not Send That';document.getElementById('thanks-ok').hidden=true;document.getElementById('thanks-err').hidden=false;}</script>"""
         self._write_unlisted(thanks_path, self.layout("Thank you | PhotoStudiosTexas.com",
                           "Thanks for contacting PhotoStudiosTexas.com.", thanks_path, thanks, "", [], robots="noindex,follow"))
+
+    def build_owner_pages(self) -> None:
+        days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+        socials = ["instagram", "facebook", "tiktok", "youtube", "pinterest", "x", "linkedin"]
+        hours = "".join(f'<label for="h-{d}">{d}</label><input id="h-{d}" name="hours_{d}" type="text" maxlength="60" placeholder="9 AM-5 PM or Closed">' for d in days)
+        soc = "".join(f'<label for="s-{x}">{x.capitalize() if x != "x" else "X (Twitter)"}</label><input id="s-{x}" name="social_{x}" type="url" maxlength="300" placeholder="https://">' for x in socials)
+        body = f"""<div class="wrap page-head">
+  <h1>Edit Your Listing</h1>
+  <hr class="rule">
+  <p id="edit-invalid" class="lede" hidden>This edit link is not valid or has been replaced. Please use the newest link we emailed you, or <a href="/claim-listing/">contact us</a>.</p>
+  <div id="edit-intro" hidden>
+    <p class="lede">Editing <strong id="edit-studio"></strong>. <a id="edit-view" href="/" target="_blank" rel="noopener">View your listing</a></p>
+    <p class="note">Keep this page's link private; anyone with it can edit your listing. Changes appear on your listing after a quick review. Only add information you have the right to publish.</p>
+    <p id="edit-state" class="note" role="status"></p>
+  </div>
+  <form id="edit-form" class="form-card edit-form" hidden>
+    <fieldset><legend>About</legend>
+      <label for="e-description">Description</label>
+      <textarea id="e-description" name="description" rows="6" maxlength="2500"></textarea>
+      <label for="e-amenities">Amenities and services (one per line)</label>
+      <textarea id="e-amenities" name="amenities" rows="4" maxlength="1600"></textarea>
+      <label for="e-rates">Rates</label>
+      <textarea id="e-rates" name="rates" rows="4" maxlength="1500" placeholder="Session fees, packages, studio rental rates"></textarea>
+    </fieldset>
+    <fieldset><legend>Contact</legend>
+      <div class="two">
+        <label for="e-phone">Phone</label><input id="e-phone" name="phone" type="text" maxlength="40">
+        <label for="e-email">Public email</label><input id="e-email" name="email" type="email" maxlength="200">
+        <label for="e-website">Website</label><input id="e-website" name="website" type="url" maxlength="300" placeholder="https://">
+        <label for="e-booking">Booking link</label><input id="e-booking" name="bookingUrl" type="url" maxlength="300" placeholder="https://">
+        <label for="e-address">Address</label><input id="e-address" name="address" type="text" maxlength="250">
+      </div>
+    </fieldset>
+    <fieldset><legend>Hours</legend><div class="two">{hours}</div></fieldset>
+    <fieldset><legend>Social links</legend><div class="two">{soc}</div></fieldset>
+    <fieldset><legend>Photos (up to 12, JPG, PNG or WebP, 10 MB each)</legend>
+      <input id="photo-input" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+      <div id="photo-list"></div>
+    </fieldset>
+    <button class="btn" type="submit">Save changes</button>
+    <p id="edit-status" class="form-status" role="status" aria-live="polite"></p>
+  </form>
+</div>
+<script src="/assets/edit-listing.js" defer></script>"""
+        self._write_unlisted("/edit-listing/", self.layout("Edit Your Listing | PhotoStudiosTexas.com",
+            "Edit your claimed PhotoStudiosTexas.com listing.", "/edit-listing/", body, "", [], robots="noindex,nofollow"))
+
+        admin = """<div class="wrap page-head">
+  <h1>Claimed Listings Admin</h1>
+  <hr class="rule">
+  <p id="adm-status" class="note" role="status"></p>
+  <form id="adm-login" class="form-card"><label for="adm-token">Admin token</label><input id="adm-token" type="password" autocomplete="off" required><button class="btn" type="submit">Sign in</button></form>
+  <div id="adm-main" hidden>
+    <h2>Create an edit link (after payment)</h2>
+    <form id="adm-issue" class="form-card edit-form"><div class="two">
+      <label for="a-path">Listing path</label><input id="a-path" name="path" type="text" required placeholder="/tx/richardson/sol-and-sage-studios/">
+      <label for="a-studio">Studio name</label><input id="a-studio" name="studioName" type="text" required>
+      <label for="a-owner">Owner name</label><input id="a-owner" name="ownerName" type="text" required>
+      <label for="a-email">Owner email</label><input id="a-email" name="ownerEmail" type="email" required>
+    </div><button class="btn" type="submit">Create edit link</button>
+    <div id="adm-link-wrap" hidden><p><input id="adm-link" type="text" readonly> <button id="adm-copy" class="btn btn-small btn-ghost" type="button">Copy</button></p></div></form>
+    <h2>Claimed listings <span id="adm-ns" class="note"></span></h2>
+    <div id="adm-list"></div>
+  </div>
+</div>
+<script src="/assets/admin-claims.js" defer></script>"""
+        self._write_unlisted("/admin-claims/", self.layout("Claimed Listings Admin | PhotoStudiosTexas.com",
+            "Admin.", "/admin-claims/", admin, "", [], robots="noindex,nofollow"))
 
     def _write_unlisted(self, path: str, document: str) -> None:
         target = ROOT / "dist" / path.strip("/") / "index.html"

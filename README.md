@@ -198,3 +198,12 @@ The page adds `client_reference_id=hs_<base64url email>` and `prefilled_email` t
 Image model: headshots must keep the person's face, so generation only runs on `pollinations` or `gateway` (Vercel AI Gateway, used automatically when `AI_GATEWAY_API_KEY` or `VERCEL_OIDC_TOKEN` exists). Override with `HEADSHOT_IMAGE_PROVIDER`. The free pix2pix model used for pet portraits is refused unless `HEADSHOT_ALLOW_FREE_MODEL=1`. Also needed, same as pet portraits: `PET_TOKEN_SECRET` (or `BLOB_READ_WRITE_TOKEN`) and Blob storage.
 
 Checks: `node scripts/test-headshot.js` (signature, idempotent credits, refunds, provider guard).
+
+
+## Paid listing claims ($49.99/month)
+
+Owners pay through the Stripe Payment Link in `config/site.json` (`STRIPE_CLAIM_PAYMENT_LINK`, or the build env var of the same name). The claim page `/claim-listing/` shows the price and button; the Stripe success redirect `/?claim=success` shows a thank-you banner. The page adds `client_reference_id=<city>--<studio>` to the link when it was opened from a studio page.
+
+After payment, open `/admin-claims/` (noindex), sign in with `CLAIMS_ADMIN_TOKEN` (Vercel env, production + preview), and create an edit link for the listing path, studio name, owner name and owner email. Send that link to the owner. Creating a new link for the same listing replaces the old one. The owner edits at `/edit-listing/#k=<token>`: description, phone, public email, website, booking link, address, rates, amenities, hours, social links and up to 12 photos (Vercel Blob client upload via `api/listing-upload.js`, restricted to that listing's folder). Saves are queued; approve or reject them in `/admin-claims/` (set `CLAIMS_AUTO_APPROVE=1` to skip review). Approved data is served by `api/listing.js` and rendered on the studio page by `assets/claimed.js`, with a "Claimed listing" badge.
+
+Storage is the existing Blob store (`BLOB_READ_WRITE_TOKEN`). Records live under unguessable HMAC pathnames (secret: `CLAIMS_SECRET`, else `PET_TOKEN_SECRET`, else the Blob token) and hold only a SHA-256 hash of the edit token. Preview deployments use the separate namespace `claims-preview`, so tests never touch production listings. Production sends the site owner an email through Resend (`FORM_TO_EMAIL`, `FORM_FROM_EMAIL`) when a profile is submitted for review.
