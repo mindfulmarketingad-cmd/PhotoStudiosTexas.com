@@ -10,9 +10,9 @@ module.exports = async function handler(req, res) {
   const url = new URL(req.url, "http://x");
   const key = core.studioKeyFromPath(url.searchParams.get("path"));
   res.setHeader("Content-Type", "application/json; charset=utf-8");
-  // Browsers always revalidate; the Vercel CDN keeps a copy for 60 s so the function is not hit on every page view.
+  // Browsers always revalidate; the Vercel CDN keeps a copy for 30 s so the function is not hit on every page view.
   res.setHeader("Cache-Control", "public, max-age=0, must-revalidate");
-  res.setHeader("Vercel-CDN-Cache-Control", "s-maxage=60, stale-while-revalidate=300");
+  res.setHeader("Vercel-CDN-Cache-Control", "s-maxage=30");
   if (!key) { res.statusCode = 200; return res.end('{"claimed":false}'); }
   try {
     const pub = await core.getPublic(key);
