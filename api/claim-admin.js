@@ -43,8 +43,8 @@ module.exports = async function handler(req, res) {
       if (!ownerName || !studioName || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(ownerEmail)) {
         return core.send(res, 400, { ok: false, error: "studioName, ownerName and a valid ownerEmail are required." });
       }
-      // On production the listing page must exist; previews and tests skip the check.
-      if (core.namespace() === "claims" && !(await pageExists(core.pathFromKey(key)))) {
+      // On production the listing page must exist (paths under /tx/zz-test/ are allowed for end-to-end tests; no page exists there).
+      if (core.namespace() === "claims" && !key.startsWith("zz-test--") && !(await pageExists(core.pathFromKey(key)))) {
         return core.send(res, 400, { ok: false, error: "No listing page exists at that path." });
       }
       const now = new Date().toISOString();

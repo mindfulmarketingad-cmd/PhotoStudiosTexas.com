@@ -313,7 +313,7 @@ class TrustMixin:
         days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
         socials = ["instagram", "facebook", "tiktok", "youtube", "pinterest", "x", "linkedin"]
         hours = "".join(f'<label for="h-{d}">{d}</label><input id="h-{d}" name="hours_{d}" type="text" maxlength="60" placeholder="9 AM-5 PM or Closed">' for d in days)
-        soc = "".join(f'<label for="s-{x}">{x.capitalize() if x != "x" else "X (Twitter)"}</label><input id="s-{x}" name="social_{x}" type="url" maxlength="300" placeholder="https://">' for x in socials)
+        soc = "".join(f'<label for="s-{x}">{x.capitalize() if x != "x" else "X (Twitter)"}</label><input id="s-{x}" name="social_{x}" type="text" inputmode="url" maxlength="300" placeholder="https://">' for x in socials)
         body = f"""<div class="wrap page-head">
   <h1>Edit Your Listing</h1>
   <hr class="rule">
@@ -336,8 +336,8 @@ class TrustMixin:
       <div class="two">
         <label for="e-phone">Phone</label><input id="e-phone" name="phone" type="text" maxlength="40">
         <label for="e-email">Public email</label><input id="e-email" name="email" type="email" maxlength="200">
-        <label for="e-website">Website</label><input id="e-website" name="website" type="url" maxlength="300" placeholder="https://">
-        <label for="e-booking">Booking link</label><input id="e-booking" name="bookingUrl" type="url" maxlength="300" placeholder="https://">
+        <label for="e-website">Website</label><input id="e-website" name="website" type="text" inputmode="url" maxlength="300" placeholder="https://">
+        <label for="e-booking">Booking link</label><input id="e-booking" name="bookingUrl" type="text" inputmode="url" maxlength="300" placeholder="https://">
         <label for="e-address">Address</label><input id="e-address" name="address" type="text" maxlength="250">
       </div>
     </fieldset>
