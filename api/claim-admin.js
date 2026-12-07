@@ -45,6 +45,15 @@ module.exports = async function handler(req, res) {
       return core.send(res, 200, { ok: true });
     }
 
+    if (action === "purge-test") {
+      const pk = core.validKey(b.studioKey) ? b.studioKey : "";
+      if (!pk || !pk.startsWith("zz-test--")) return core.send(res, 400, { ok: false, error: "Only zz-test-- listings can be purged." });
+      await core.purgeTest(pk);
+      await rq.deleteRequest(pk);
+      rq.forgetWatched();
+      return core.send(res, 200, { ok: true });
+    }
+
     if (action === "issue") {
       const key = core.studioKeyFromPath(b.path);
       if (!key) return core.send(res, 400, { ok: false, error: "Path must look like /tx/<city>/<studio>/" });
