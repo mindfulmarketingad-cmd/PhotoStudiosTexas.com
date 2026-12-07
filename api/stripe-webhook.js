@@ -1,11 +1,14 @@
 const { json, rawBody } = require("../lib/pet/http");
 const { verifySignature, headshotPurchase } = require("../lib/headshot/stripe");
 const { grant } = require("../lib/headshot/credits");
+const claims = require("../lib/claims/stripe-events");
 
-const HANDLED = new Set(["checkout.session.completed", "checkout.session.async_payment_succeeded"]);
+const CHECKOUT = new Set(["checkout.session.completed", "checkout.session.async_payment_succeeded"]);
 
-// Stripe sends the signed event here after a payment. Add this URL as a webhook endpoint
-// in the Stripe dashboard and set STRIPE_WEBHOOK_SECRET to its signing secret.
+// Stripe sends the signed event here (account acct_1Ug36ARW3MR3eHRK). One endpoint and one secret
+// (STRIPE_WEBHOOK_SECRET) serve both products:
+//  - headshot credit packs ($9.99): checkout.session.completed / async_payment_succeeded
+//  - Featured listing claims ($49.99/mo): checkout.session.completed, customer.subscription.updated / deleted
 module.exports = async function handler(req, res) {
   if (req.method !== "POST") return json(res, 405, { ok: false, error: "Method not allowed" });
   const secret = process.env.STRIPE_WEBHOOK_SECRET || "";
@@ -20,15 +23,20 @@ module.exports = async function handler(req, res) {
   } catch (e) {
     return json(res, 400, { ok: false, error: "Bad payload." });
   }
-  if (!HANDLED.has(event.type)) return json(res, 200, { ok: true, ignored: true });
   const session = event.data && event.data.object;
-  const purchase = headshotPurchase(session);
-  if (!purchase) return json(res, 200, { ok: true, ignored: true });
   try {
-    const result = await grant(purchase.email, session.id);
-    return json(res, 200, { ok: true, granted: result.granted });
+    if (CHECKOUT.has(event.type)) {
+      const purchase = headshotPurchase(session);
+      if (purchase) {
+        const result = await grant(purchase.email, session.id);
+        return json(res, 200, { ok: true, granted: result.granted });
+      }
+    }
+    const result = await claims.handle(event);
+    if (result) return json(res, 200, result);
+    return json(res, 200, { ok: true, ignored: true });
   } catch (error) {
-    console.error("stripe webhook grant", error);
-    return json(res, 500, { ok: false, error: "Could not apply credits." });
+    console.error("stripe webhook", event.type, error);
+    return json(res, 500, { ok: false, error: "Could not process the event." });
   }
 };

@@ -100,6 +100,63 @@
     card.setAttribute("data-open", s.open ? "1" : "0");
   });
 
+  /* Featured (paid) listings: highlighted card + "Featured" tag, sorted to the top of every card grid.
+     The pages are static, so this reads /api/hero-listings (CDN-cached about a minute) and reorders in the browser.
+     The last answer is kept in sessionStorage so repeat page views reorder instantly. */
+  var featured = {};
+  var onFeatured = null;
+  function isFeatured(card) { return card.getAttribute("data-featured") === "1"; }
+  function markFeatured(list) {
+    featured = {};
+    (list || []).forEach(function (item) { if (item && item.path) { featured[item.path] = true; } });
+    var any = false;
+    cards.forEach(function (card) {
+      var on = !!featured[card.getAttribute("href")];
+      card.setAttribute("data-featured", on ? "1" : "0");
+      card.classList.toggle("is-featured", on);
+      var tag = card.querySelector(".feat-tag");
+      if (on && !tag) {
+        tag = document.createElement("p");
+        tag.className = "feat-tag";
+        tag.textContent = "\u2605 Featured";
+        var body = card.querySelector(".card-body");
+        if (body) { body.insertBefore(tag, body.firstChild); }
+      } else if (!on && tag) { tag.remove(); }
+      if (on) { any = true; }
+    });
+    if (any) { floatFeatured(); }
+    if (onFeatured) { onFeatured(); }
+  }
+  /* Move featured cards to the top of their grid; every other card keeps its current order. */
+  function floatFeatured() {
+    var grids = [];
+    cards.forEach(function (card) {
+      var g = card.parentNode;
+      if (g && g.id !== "near-grid" && grids.indexOf(g) === -1) { grids.push(g); }
+    });
+    grids.forEach(function (g) {
+      var kids = Array.prototype.slice.call(g.children).filter(function (n) { return n.classList && n.classList.contains("studio-card"); });
+      var first = kids.filter(isFeatured);
+      if (!first.length) { return; }
+      var anchor = null;
+      for (var i = 0; i < kids.length; i += 1) { if (!isFeatured(kids[i])) { anchor = kids[i]; break; } }
+      if (!anchor) { return; }
+      first.forEach(function (n) { if (n.compareDocumentPosition(anchor) & 2) { g.insertBefore(n, anchor); } });
+    });
+  }
+  if (cards.length && window.fetch) {
+    try { var cached = JSON.parse(sessionStorage.getItem("pst-featured") || "null"); if (cached) { markFeatured(cached); } } catch (e) {}
+    fetch("/api/hero-listings/", { credentials: "omit" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (data) {
+        if (!data || !Array.isArray(data.claimed)) { return; }
+        var list = data.claimed.map(function (c) { return { path: c.path }; });
+        try { sessionStorage.setItem("pst-featured", JSON.stringify(list)); } catch (e) {}
+        markFeatured(list);
+      })
+      .catch(function () {});
+  }
+
   /* city filter bar */
   var bar = document.getElementById("filter-bar");
   var grid = document.getElementById("studio-grid");
@@ -116,6 +173,7 @@
   var none = document.getElementById("no-results");
   var chips = Array.prototype.slice.call(bar.querySelectorAll(".fchip"));
   var total = cards.length;
+  onFeatured = apply;
 
   function selectedTags() {
     return chips.filter(function (c) { return c.getAttribute("aria-pressed") === "true"; })
@@ -157,6 +215,7 @@
       }
       return Number(a.getAttribute("data-index")) - Number(b.getAttribute("data-index"));
     });
+    ordered = ordered.filter(isFeatured).concat(ordered.filter(function (c) { return !isFeatured(c); }));
     ordered.forEach(function (card) { grid.appendChild(card); });
     count.textContent = shown === total
       ? "Showing all " + total + (total === 1 ? " studio" : " studios")

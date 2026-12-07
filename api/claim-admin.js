@@ -2,6 +2,7 @@
 // Actions (POST JSON): list, get, issue, approve, reject, revoke.
 const core = require("../lib/claims/core");
 const rq = require("../lib/claims/requests");
+const { issueClaim } = require("../lib/claims/issue");
 
 function siteBase(req) {
   const env = process.env.VERCEL_ENV;
@@ -57,16 +58,8 @@ module.exports = async function handler(req, res) {
       if (core.namespace() === "claims" && !key.startsWith("zz-test--") && !(await pageExists(core.pathFromKey(key)))) {
         return core.send(res, 400, { ok: false, error: "No listing page exists at that path." });
       }
-      const now = new Date().toISOString();
-      const rec = (await core.getRecord(key)) || { v: 1, studioKey: key, createdAt: now, claimedAt: now, draft: null, approved: null };
-      const token = core.newToken(key);
-      Object.assign(rec, {
-        path: core.pathFromKey(key), studioName, ownerName, ownerEmail, status: "active",
-        tokenHash: core.sha256(token), tokenIssuedAt: now, pending: !!rec.pending,
-      });
-      await core.saveRecord(rec);
-      await core.savePublic(rec);
-      return core.send(res, 200, { ok: true, studioKey: key, editUrl: `${siteBase(req)}/edit-listing/#k=${token}` });
+      const { editUrl } = await issueClaim({ key, studioName, ownerName, ownerEmail });
+      return core.send(res, 200, { ok: true, studioKey: key, editUrl: siteBase(req) === core.SITE ? editUrl : editUrl.replace(core.SITE, siteBase(req)) });
     }
 
     const key = core.validKey(b.studioKey) ? b.studioKey : "";
