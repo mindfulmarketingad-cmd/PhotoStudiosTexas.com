@@ -398,7 +398,16 @@ class Site(DirectoryMixin, CategoryMixin, ExtrasMixin, GuidesMixin, TrustMixin, 
         for key, href, label in items:
             current = ' aria-current="page"' if key == active else ""
             links.append(f'<a href="{href}"{current}>{esc(label)}</a>')
-        return f"""<header class="site-header">
+        return f"""<div class="affiliate-banner" role="region" aria-label="Shop discounted camera gear">
+  <div class="wrap affiliate-banner-inner">
+    <p>
+      <span class="affiliate-banner-lead" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg></span>
+      Shop:
+      <a href="https://www.amazon.com/s?k=discounted+camera+gear&amp;tag=mindfulmar026-20" target="_blank" rel="sponsored nofollow noopener">Discounted camera gear</a>
+    </p>
+  </div>
+</div>
+<header class="site-header">
   <div class="wrap header-inner">
     <a class="logo" href="/"><img src="/assets/logo-light.svg" alt="PhotoStudiosTexas" width="276" height="48"></a>
     <input class="nav-toggle" id="nav-toggle" type="checkbox">
@@ -455,7 +464,7 @@ class Site(DirectoryMixin, CategoryMixin, ExtrasMixin, GuidesMixin, TrustMixin, 
   </div>
   <div class="wrap legal">
     <p class="legal-links">{self.legal_links_html()} · <a href="{self.claim_href()}">Claim or remove a listing</a></p>
-    <p>Listing details come from public Google Maps information and may be out of date. PhotoStudiosTexas.com is independent and is not affiliated with Google or the studios listed. &copy; {self.year} Photo Studios Texas.</p>
+    <p>As an Amazon Associate we earn from qualifying purchases. Listing details come from public Google Maps information and may be out of date. PhotoStudiosTexas.com is independent and is not affiliated with Google or the studios listed. &copy; {self.year} Photo Studios Texas.</p>
   </div>
 </footer>"""
 

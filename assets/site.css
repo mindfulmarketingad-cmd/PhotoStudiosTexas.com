@@ -54,6 +54,45 @@ p { margin: 0 0 0.8rem; }
 
 .skip:focus { top: 0.75rem; }
 
+.affiliate-banner {
+  background: var(--sand);
+  border-bottom: 2px solid var(--orange);
+  color: var(--ink);
+  font-size: 0.9rem;
+  line-height: 1.35;
+  padding: 0.4rem 0;
+}
+
+.affiliate-banner-inner {
+  display: flex;
+  justify-content: center;
+  text-align: center;
+}
+
+.affiliate-banner p {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem 0.45rem;
+}
+
+.affiliate-banner-lead {
+  display: inline-flex;
+  align-items: center;
+  color: var(--orange-deep);
+}
+
+.affiliate-banner a {
+  color: var(--orange-deep);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.affiliate-banner a:hover { color: var(--black); }
+
 .site-header {
   background: var(--black);
   color: #fff;
