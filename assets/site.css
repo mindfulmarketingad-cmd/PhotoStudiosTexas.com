@@ -155,143 +155,12 @@ p { margin: 0 0 0.8rem; }
 .nav-burger span::before { top: -6px; }
 .nav-burger span::after { top: 6px; }
 
-.hero-slider {
-  position: relative;
-  background: #111;
-  color: #fff;
-}
-
-.hero-slider-viewport {
-  display: grid;
-  min-height: min(36rem, 88vh);
-}
-
-.hero-slide {
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-}
-
-.hero-slide.is-active {
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-  z-index: 1;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .hero-slide { transition: opacity 0.45s ease; }
-}
-
-.hero-slider-ui {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0.85rem;
-  z-index: 3;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.55rem;
-}
-
-.hero-nav, .hero-dots button {
-  border: 1px solid rgba(255, 255, 255, 0.7);
-  background: rgba(17, 17, 17, 0.45);
-  color: #fff;
-  cursor: pointer;
-}
-
-.hero-nav {
-  width: 2.4rem;
-  height: 2.4rem;
-  border-radius: 999px;
-  font-size: 1.6rem;
-  line-height: 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-}
-
-.hero-dots { display: flex; gap: 0.4rem; }
-
-.hero-dots button {
-  width: 0.7rem;
-  height: 0.7rem;
-  border-radius: 999px;
-  padding: 0;
-}
-
-.hero-dots button[aria-current="true"] {
-  background: var(--orange);
-  border-color: var(--orange);
-}
-
-.hero-nav:focus-visible, .hero-dots button:focus-visible {
-  outline: 3px solid #fff;
-  outline-offset: 2px;
-}
-
-.hero-display {
-  font-family: Georgia, "Iowan Old Style", "Palatino Linotype", Palatino, serif;
-  font-weight: 500;
-  letter-spacing: -0.02em;
-  line-height: 1.12;
-  font-size: clamp(2.1rem, 4.4vw, 3.6rem);
-  margin: 0 0 0.6rem;
-  max-width: 14ch;
-}
-
-.hero-slide-pet { background: #1c140f; }
-
-.hero-pet-mosaic {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  grid-template-rows: repeat(2, 1fr);
-}
-
-.hero-pet-mosaic img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.hero-pet-overlay {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background:
-    linear-gradient(90deg, rgba(20, 13, 8, 0.9) 0%, rgba(20, 13, 8, 0.7) 40%, rgba(20, 13, 8, 0.12) 72%, rgba(20, 13, 8, 0) 100%),
-    linear-gradient(180deg, rgba(20, 13, 8, 0) 60%, rgba(20, 13, 8, 0.55) 100%);
-}
-
-.hero-slide-pet .lede { max-width: 32rem; }
-
-.btn-try {
-  gap: 0.5rem;
-  font-size: 1.2rem;
-  font-weight: 800;
-  padding: 0.95rem 1.8rem;
-  box-shadow: 0 6px 22px rgba(255, 106, 0, 0.45);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .btn-try span { display: inline-block; transition: transform 0.2s ease; }
-  .btn-try:hover span, .btn-try:focus-visible span { transform: translateX(4px); }
-}
-
 .home-hero {
-  grid-area: 1 / 1;
   position: relative;
   isolation: isolate;
   color: #fff;
-  min-height: 100%;
+  background: #111;
+  min-height: min(36rem, 88vh);
   display: flex;
   align-items: flex-end;
   overflow: hidden;
@@ -400,7 +269,7 @@ p { margin: 0 0 0.8rem; }
 .home-hero-credit {
   position: absolute;
   right: 1rem;
-  bottom: 3.2rem;
+  bottom: 1rem;
   z-index: 1;
   margin: 0;
   font-size: 0.72rem;
@@ -868,14 +737,9 @@ label { display: block; font-size: 0.9rem; font-weight: 700; margin: 0.7rem 0 0.
 
 @media (max-width: 860px) {
   .search-bar, .studio-layout, .split, .stat-row, .include-grid, .footer-grid, .ba-grid, .cta-inner { grid-template-columns: 1fr; }
-  .hero-slider-viewport { min-height: 0; }
-  .home-hero { align-items: stretch; }
-  .home-hero-content { padding: 2.2rem 0 4.6rem; max-width: none; }
-  .home-hero h1, .hero-display { max-width: none; }
-  .hero-pet-mosaic { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(4, 1fr); }
-  .hero-pet-overlay {
-    background: linear-gradient(180deg, rgba(20, 13, 8, 0.85) 0%, rgba(20, 13, 8, 0.72) 55%, rgba(20, 13, 8, 0.55) 100%);
-  }
+  .home-hero { align-items: stretch; min-height: 0; }
+  .home-hero-content { padding: 2.2rem 0 2.4rem; max-width: none; }
+  .home-hero h1 { max-width: none; }
   .home-hero-credit { left: 1rem; right: auto; }
   .link-cols, .letter-group ul { columns: 2; }
   .nav-burger { display: inline-flex; }

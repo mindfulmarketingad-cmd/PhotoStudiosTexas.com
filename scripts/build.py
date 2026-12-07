@@ -39,11 +39,6 @@ EXAMPLES_DIR = ROOT / "assets" / "examples"
 EXAMPLE_URL = "/images/retouching"
 HERO_DIR = ROOT / "assets" / "hero"
 HERO_URL = "/images/hero"
-# Real tool outputs tiled behind the pet slide on the home page.
-HERO_PET_STYLES = [
-    "bold-line", "oil-painting", "cartoon", "amigurumi",
-    "watercolor", "marble", "warm-illustration", "ink-sketch",
-]
 
 
 def example_picture(item: dict, *, loading: str = "lazy") -> str:
@@ -636,67 +631,38 @@ class Site(DirectoryMixin, CategoryMixin, ExtrasMixin, GuidesMixin, TrustMixin, 
         )
         cities = "".join(self.city_card(city) for city in self.by_count)
         extra_head = (
-            '<link rel="preload" as="image" href="/images/pet-styles/bold-line.jpg" fetchpriority="high">\n'
+            '<link rel="preload" as="image" type="image/webp" href="/images/hero/studio-desktop.webp" media="(min-width: 701px)" fetchpriority="high">\n'
+            '<link rel="preload" as="image" type="image/webp" href="/images/hero/studio-mobile.webp" media="(max-width: 700px)" fetchpriority="high">\n'
         )
-        pet_mosaic = "".join(
-            f'<img src="/images/pet-styles/{style_id}.jpg" alt="" width="512" height="512" '
-            f'decoding="async"{" fetchpriority=\"high\"" if i == 0 else ""}>'
-            for i, style_id in enumerate(HERO_PET_STYLES)
-        )
-        body = f"""<!-- Studio slide photo: Alexander Dummer, "Photographic studio", Unsplash (https://unsplash.com/photos/aS4Duj2j7r4). Published 16 August 2016. License: CC0 1.0 Public Domain. -->
-<section class="hero-slider" id="hero-slider" aria-roledescription="carousel" aria-label="Featured">
-  <div class="hero-slider-viewport">
-    <div class="home-hero hero-slide hero-slide-pet is-active" id="hero-slide-1" role="group" aria-roledescription="slide" aria-label="1 of 2">
-      <div class="hero-pet-mosaic" aria-hidden="true">{pet_mosaic}</div>
-      <div class="hero-pet-overlay" aria-hidden="true"></div>
-      <div class="wrap home-hero-content">
-        <p class="eyebrow">Custom pet portraits</p>
-        <p class="hero-display">Turn your pet photo into art</p>
-        <hr class="rule">
-        <p class="lede">Upload a photo of your pet and get a portrait in a style you choose. The first 3 tries are free.</p>
-        <div class="hero-actions">
-          <a class="btn btn-orange btn-try" href="/custom-pet-portraits/" aria-label="Try now: make a custom pet portrait">Try Now <span aria-hidden="true">→</span></a>
-        </div>
-      </div>
-    </div>
-    <div class="home-hero hero-slide" id="hero-slide-2" role="group" aria-roledescription="slide" aria-label="2 of 2" aria-hidden="true" inert>
-      <div class="home-hero-media" aria-hidden="true">
-        <picture>
-          <source media="(max-width: 700px)" type="image/webp" srcset="{HERO_URL}/studio-mobile.webp">
-          <source type="image/webp" srcset="{HERO_URL}/studio-desktop.webp">
-          <img src="{HERO_URL}/studio-desktop.jpg" alt="" width="1920" height="1080" loading="lazy" decoding="async">
-        </picture>
-      </div>
-      <div class="home-hero-overlay" aria-hidden="true"></div>
-      <div class="wrap home-hero-content">
-        <p class="eyebrow"><a href="/tx/">Texas directory</a></p>
-        <h1>Find the Best Photo Studios in Texas</h1>
-        <hr class="rule">
-        <p class="lede">{comma(studio_count)} photography studios across {comma(city_count)} cities. Pick your city to open its studios, or see the top-rated studios near you below.</p>
-        <form class="hero-city-search" id="hero-city-select" action="/cities/" method="get" onsubmit="var v=this.elements['city'].value;if(v){{location.href=v;}}return false;">
-          <label class="visually-hidden" for="city-select">Choose a Texas city</label>
-          <select id="city-select" name="city" onchange="if(this.value)location.href=this.value">{datalist}</select>
-          <button class="btn btn-orange" type="submit">Go</button>
-        </form>
-        <script type="application/json" id="city-paths">{json.dumps(city_paths, ensure_ascii=False, separators=(",", ":"))}</script>
-        <div class="hero-actions">
-          <a class="btn btn-orange" href="#cities">Browse Cities</a>
-          <a class="btn btn-ghost" href="/services/">Photo services</a>
-        </div>
-        <p class="hero-chip-label">Popular cities</p>
-        <div class="hero-chips">{chips}</div>
-      </div>
-      <p class="home-hero-credit">Photo: <a href="https://unsplash.com/photos/aS4Duj2j7r4" rel="noopener noreferrer">Alexander Dummer / Unsplash</a> (CC0)</p>
-    </div>
+        body = f"""<!-- Hero photo: Alexander Dummer, "Photographic studio", Unsplash (https://unsplash.com/photos/aS4Duj2j7r4). Published 16 August 2016. License: CC0 1.0 Public Domain. -->
+<section class="home-hero">
+  <div class="home-hero-media" aria-hidden="true">
+    <picture>
+      <source media="(max-width: 700px)" type="image/webp" srcset="{HERO_URL}/studio-mobile.webp">
+      <source type="image/webp" srcset="{HERO_URL}/studio-desktop.webp">
+      <img src="{HERO_URL}/studio-desktop.jpg" alt="" width="1920" height="1080" fetchpriority="high" decoding="async">
+    </picture>
   </div>
-  <div class="hero-slider-ui">
-    <button type="button" class="hero-nav" data-hero-prev aria-label="Previous slide"><span aria-hidden="true">‹</span></button>
-    <div class="hero-dots" role="group" aria-label="Choose a slide">
-      <button type="button" data-hero-dot="0" aria-label="Pet portraits" aria-current="true"></button>
-      <button type="button" data-hero-dot="1" aria-label="Find photo studios"></button>
+  <div class="home-hero-overlay" aria-hidden="true"></div>
+  <div class="wrap home-hero-content">
+    <p class="eyebrow"><a href="/tx/">Texas directory</a></p>
+    <h1>Find the Best Photo Studios in Texas</h1>
+    <hr class="rule">
+    <p class="lede">{comma(studio_count)} photography studios across {comma(city_count)} cities. Pick your city to open its studios, or see the top-rated studios near you below.</p>
+    <form class="hero-city-search" id="hero-city-select" action="/cities/" method="get" onsubmit="var v=this.elements['city'].value;if(v){{location.href=v;}}return false;">
+      <label class="visually-hidden" for="city-select">Choose a Texas city</label>
+      <select id="city-select" name="city" onchange="if(this.value)location.href=this.value">{datalist}</select>
+      <button class="btn btn-orange" type="submit">Go</button>
+    </form>
+    <script type="application/json" id="city-paths">{json.dumps(city_paths, ensure_ascii=False, separators=(",", ":"))}</script>
+    <div class="hero-actions">
+      <a class="btn btn-orange" href="#cities">Browse Cities</a>
+      <a class="btn btn-ghost" href="/services/">Photo services</a>
     </div>
-    <button type="button" class="hero-nav" data-hero-next aria-label="Next slide"><span aria-hidden="true">›</span></button>
+    <p class="hero-chip-label">Popular cities</p>
+    <div class="hero-chips">{chips}</div>
   </div>
+  <p class="home-hero-credit">Photo: <a href="https://unsplash.com/photos/aS4Duj2j7r4" rel="noopener noreferrer">Alexander Dummer / Unsplash</a> (CC0)</p>
 </section>
 <section class="section section-search"><div class="wrap">
   <div class="search-bar" role="search">
