@@ -17,6 +17,7 @@ OWNER = "David Ferebee"
 BIZ = "Photo Studios Texas"
 
 LEGAL_LINKS = [
+    ("/about/#contact", "Contact"),
     ("/privacy/", "Privacy Policy"),
     ("/terms/", "Terms of Service"),
     ("/refund-policy/", "Refund Policy"),
