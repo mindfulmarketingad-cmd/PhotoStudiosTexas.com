@@ -1,6 +1,7 @@
 // Admin API for paid listing claims. Auth: "Authorization: Bearer <CLAIMS_ADMIN_TOKEN>".
 // Actions (POST JSON): list, get, issue, approve, reject, revoke.
 const core = require("../lib/claims/core");
+const rq = require("../lib/claims/requests");
 
 function siteBase(req) {
   const env = process.env.VERCEL_ENV;
@@ -33,6 +34,15 @@ module.exports = async function handler(req, res) {
     const action = String(b.action || "");
 
     if (action === "list") return core.send(res, 200, { ok: true, items: await core.listIndex(), namespace: core.namespace() });
+
+    if (action === "requests") return core.send(res, 200, { ok: true, items: await rq.listRequests(), namespace: core.namespace() });
+    if (action === "delete-request") {
+      const rk = core.validKey(b.studioKey) ? b.studioKey : "";
+      if (!rk) return core.send(res, 400, { ok: false, error: "Bad studioKey." });
+      await rq.deleteRequest(rk);
+      rq.forgetWatched();
+      return core.send(res, 200, { ok: true });
+    }
 
     if (action === "issue") {
       const key = core.studioKeyFromPath(b.path);

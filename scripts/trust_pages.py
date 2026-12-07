@@ -242,6 +242,58 @@ class TrustMixin:
     <p class="note">{note} Billed monthly through Stripe. See the <a href="/terms/">Terms</a> and <a href="/refund-policy/">Refund Policy</a>.</p>
   </div>"""
 
+    def claim_flow_html(self) -> str:
+        link = self.claim_payment_link() or "https://buy.stripe.com/cNi8wR0PygsHgqoely5kk07"
+        benefits = [
+            "<strong>Featured placement:</strong> top spots in your city's listings, which can bring up to 3x more views",
+            "A <strong>Featured and Claimed badge</strong> on your listing page",
+            "<strong>Your own photos and edits:</strong> description, hours, rates and booking link (live after a quick review)",
+            "A fuller, more trusted profile, which is <strong>more likely to turn a visitor into a new customer</strong>",
+        ]
+        items = "".join(f"<li>{b}</li>" for b in benefits)
+        return f"""<section class="claim-flow" id="claim-flow" data-pay-link="{esc(link)}">
+    <div id="claim-step-1">
+      <h2>Step 1. Claim this listing (free)</h2>
+      <p class="muted">Tell us who you are. You can upgrade on the next step, or skip it. A free claim means we verify you represent the studio and treat you as the contact for this listing; you can ask us for corrections by email.</p>
+      <form id="claim-flow-form" class="form-card" novalidate>
+        <input type="hidden" name="path" value="">
+        <label for="cf-studio">Business name</label>
+        <input id="cf-studio" name="studioName" type="text" required maxlength="200">
+        <label for="cf-url">Your listing page on this site</label>
+        <input id="cf-url" name="listingUrl" type="text" required maxlength="400" placeholder="https://photostudiostexas.com/tx/city/studio/">
+        <label for="cf-name">Your name</label>
+        <input id="cf-name" name="ownerName" type="text" autocomplete="name" required maxlength="120">
+        <label for="cf-email">Your email</label>
+        <input id="cf-email" name="email" type="email" autocomplete="email" required maxlength="200">
+        <label for="cf-phone">Phone <span class="muted">(optional)</span></label>
+        <input id="cf-phone" name="phone" type="tel" autocomplete="tel" maxlength="40">
+        <label for="cf-role">Your role</label>
+        <select id="cf-role" name="role"><option>Owner</option><option>Manager</option></select>
+        <label class="check-row"><input type="checkbox" name="confirm" required> <span>I am the owner or an authorized manager of this business and I am allowed to claim this listing.</span></label>
+        <div class="hp" aria-hidden="true"><label for="cf-hp">Leave this empty</label><input id="cf-hp" name="website_url" type="text" tabindex="-1" autocomplete="off"></div>
+        <button class="btn" type="submit">Continue</button>
+        <p class="form-status" role="status" aria-live="polite"></p>
+        <p class="note">We use your details only to verify and contact you about this listing. See the <a href="/privacy/">Privacy Policy</a>.</p>
+      </form>
+    </div>
+    <div id="claim-step-2" hidden>
+      <h2>Request received</h2>
+      <p id="claim-step-2-note">Thanks. We emailed a confirmation to <strong class="cf-email"></strong>. We'll verify you and reply within about 2 business days.</p>
+      <div class="upsell-card" id="claim-upsell">
+        <p class="upsell-kicker">Optional upgrade</p>
+        <h3>Featured listing: $49.99/mo</h3>
+        <ul class="plain-list">{items}</ul>
+        <p><a class="btn btn-orange" id="claim-upgrade" href="{esc(link)}" rel="noopener">Upgrade for $49.99/mo</a></p>
+        <p class="note">Billed monthly through Stripe. See the <a href="/terms/">Terms</a> and <a href="/refund-policy/">Refund Policy</a>. "Up to 3x" is the most views we expect from top placement, not a guarantee. You don't need to upgrade to claim your listing.</p>
+        <p><button type="button" class="btn-link" id="claim-skip">No thanks, continue with free claim</button></p>
+      </div>
+      <div id="claim-step-3" hidden>
+        <p><strong>Free claim request submitted.</strong> We'll email you within about 2 business days. The email we just sent also has the upgrade link, in case you change your mind.</p>
+        <p><a class="btn" href="/">Back to the directory</a></p>
+      </div>
+    </div>
+  </section>"""
+
     def build_claim_pages(self) -> None:
         self.build_owner_pages()
         crumbs = [("Home", "/"), ("Claim or update a listing", None)]
@@ -251,14 +303,14 @@ class TrustMixin:
   <h1>Claim, update or remove a listing</h1>
   <hr class="rule">
   <p class="lede">Own or manage a photo studio in this directory? Claim it to manage the listing yourself, or tell us what to fix, or ask us to take it down. We reply by email, usually within 2 business days.</p>
-  {self.claim_pricing_html()}
+  {self.claim_flow_html()}
+  <h2 id="claim-other">Update or remove a listing</h2>
   <div class="split">
     <form id="claim-form" class="form-card" action="/api/submit/" method="post" data-pst-form data-has-files="0" data-subject="Listing request">
       <input type="hidden" name="kind" value="claim">
       <input type="hidden" name="page" value="">
       <label for="claim-request">What do you need?</label>
       <select id="claim-request" name="request">
-        <option value="Claim this listing">Claim this listing</option>
         <option value="Update listing details">Update listing details</option>
         <option value="Remove this listing">Remove this listing</option>
       </select>
@@ -283,7 +335,7 @@ class TrustMixin:
     <aside class="panel">
       <h2>What happens next</h2>
       <ol class="plain-list">
-        <li>Claiming and editing is $49.99 per month. Pay with the button above, then send this form so we can match your payment to your listing.</li>
+        <li>Claiming is free: fill in Step 1 above. Featured upgrades ($49.99 per month) are optional.</li>
         <li>We confirm you speak for the studio, then email you a private edit link for your listing.</li>
         <li>Removals are free and are made as soon as we confirm the request.</li>
         <li>Your Google Business Profile also feeds our data, so keeping it current keeps this page current.</li>
@@ -294,7 +346,8 @@ class TrustMixin:
 </div>"""
         doc = self.layout("Claim, Update or Remove a Listing | PhotoStudiosTexas.com",
                           "Studio owners: claim or update your photo studio listing, or ask for it to be removed from PhotoStudiosTexas.com.",
-                          path, body, "", [], robots="noindex,follow")
+                          path, body, "", [], robots="noindex,follow",
+                          extra_head='<script src="/assets/claim-flow.js" defer></script>')
         self._write_unlisted(path, doc)
 
         thanks_path = "/thanks/"

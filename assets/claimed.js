@@ -3,6 +3,12 @@
   var slot = document.getElementById("owner-profile");
   if (!slot) { return; }
   var path = slot.getAttribute("data-path");
+  // Count this page view (the server skips bots, counts one view per visitor per day, and only stores it for listings with a claim request).
+  try {
+    if (document.visibilityState !== "prerender") {
+      fetch("/api/listing-view/", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ path: path }), keepalive: true, credentials: "omit" }).catch(function () {});
+    }
+  } catch (e) {}
   fetch("/api/listing/?path=" + encodeURIComponent(path), { credentials: "omit" })
     .then(function (r) { return r.ok ? r.json() : null; })
     .then(function (data) { if (data && data.claimed) { render(data); } })
@@ -33,6 +39,9 @@
       var b = el("p", "claimed-badge", "\u2713 Claimed listing");
       b.title = "The studio's owner has claimed and manages this listing.";
       h1.parentNode.insertBefore(b, h1);
+      var f = el("p", "claimed-badge featured-badge", "\u2605 Featured listing");
+      f.title = "This studio has a Featured listing.";
+      b.parentNode.insertBefore(f, h1);
     }
     var p = data.profile;
     if (!p) { return; }

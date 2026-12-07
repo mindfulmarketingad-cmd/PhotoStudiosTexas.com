@@ -835,3 +835,14 @@ label { display: block; font-size: 0.9rem; font-weight: 700; margin: 0.7rem 0 0.
 #photo-list img { width: 100%; height: 120px; object-fit: cover; display: block; margin-bottom: 0.3rem; }
 .form-status.ok { color: #11602b; } .form-status.error { color: #b00020; }
 .adm-item { margin: 0.8rem 0; } .adm-pre { white-space: pre-wrap; max-height: 20rem; overflow: auto; background: #fff; border: 1px solid var(--line); padding: 0.6rem; font-size: 0.8rem; }
+
+/* Claim flow: free claim + optional Featured upgrade */
+.claim-flow { margin: 1rem 0 2rem; }
+.claim-flow .check-row { display: flex; gap: 0.6rem; align-items: flex-start; margin: 0.9rem 0; font-weight: 500; }
+.claim-flow .check-row input { margin-top: 0.25rem; width: auto; flex: none; }
+.upsell-card { border: 2px solid var(--black); background: var(--sand); padding: 1.1rem 1.2rem; margin: 1rem 0; }
+.upsell-card h3 { margin: 0 0 0.5rem; }
+.upsell-kicker { margin: 0 0 0.2rem; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #a0430a; }
+.btn-link { background: none; border: 0; padding: 0.2rem 0; font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; color: inherit; }
+.claim-cta { margin: 0.4rem 0 0.2rem; }
+.featured-badge { background: #fff3e0; color: #a0430a; border-color: #f0b27a; margin-left: 0.4rem; }
