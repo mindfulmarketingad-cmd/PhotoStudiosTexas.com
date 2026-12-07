@@ -189,10 +189,20 @@ p { margin: 0 0 0.8rem; }
   pointer-events: none;
 }
 
+.home-hero-grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(17rem, 24rem);
+  gap: 2rem 2.4rem;
+  align-items: end;
+  padding: 4.2rem 0 4.8rem;
+}
+
 .home-hero-content {
   position: relative;
   z-index: 1;
-  padding: 4.2rem 0 4.8rem;
+  padding: 0;
   max-width: 46rem;
 }
 
@@ -268,7 +278,8 @@ p { margin: 0 0 0.8rem; }
 
 .home-hero-credit {
   position: absolute;
-  right: 1rem;
+  left: 1rem;
+  right: auto;
   bottom: 1rem;
   z-index: 1;
   margin: 0;
@@ -278,6 +289,165 @@ p { margin: 0 0 0.8rem; }
 
 .home-hero-credit a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .home-hero-credit a:hover { color: #fff; }
+
+
+.hero-feature {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+}
+
+.hero-feature-viewport {
+  position: relative;
+  aspect-ratio: 8 / 5;
+  width: 100%;
+  background: #1a1410;
+  overflow: hidden;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.4);
+}
+
+.hero-feature-slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.hero-feature-slide.is-active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  z-index: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-feature-slide { transition: opacity 0.45s ease; }
+}
+
+.hero-feature-media {
+  display: block;
+  position: absolute;
+  inset: 0;
+}
+
+.hero-feature-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  max-width: none;
+}
+
+.hero-feature-caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  padding: 2.4rem 0.9rem 0.85rem;
+  background: linear-gradient(180deg, rgba(17, 17, 17, 0) 0%, rgba(17, 17, 17, 0.88) 58%, rgba(17, 17, 17, 0.96) 100%);
+  color: #fff;
+}
+
+.hero-feature-label {
+  display: inline-block;
+  margin: 0 0 0.4rem;
+  padding: 0.18rem 0.45rem;
+  background: var(--orange);
+  color: var(--black);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.hero-feature-name {
+  margin: 0 0 0.15rem;
+  color: #fff;
+  font-family: Georgia, "Iowan Old Style", "Palatino Linotype", Palatino, serif;
+  font-size: 1.15rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.hero-feature-city,
+.hero-feature-rating {
+  margin: 0;
+  font-size: 0.88rem;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.hero-feature-rating { margin-top: 0.15rem; }
+
+.hero-feature-reviews { color: rgba(255, 255, 255, 0.75); }
+
+.hero-feature-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-top: 0.45rem;
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.hero-feature-link:hover,
+.hero-feature-link:focus-visible {
+  color: var(--orange);
+  outline: none;
+}
+
+.hero-feature-ui {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  height: 2.8rem;
+  margin-top: 0.15rem;
+}
+
+.hero-feature-nav,
+.hero-feature-dots button {
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  background: rgba(17, 17, 17, 0.45);
+  color: #fff;
+  cursor: pointer;
+}
+
+.hero-feature-nav {
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 999px;
+  font-size: 1.45rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.hero-feature-dots { display: flex; gap: 0.4rem; }
+
+.hero-feature-dots button {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 999px;
+  padding: 0;
+}
+
+.hero-feature-dots button[aria-current="true"] {
+  background: var(--orange);
+  border-color: var(--orange);
+}
+
+.hero-feature-nav:focus-visible,
+.hero-feature-dots button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
 
 .section-search { padding: 1.2rem 0 0.4rem; }
 
@@ -738,7 +908,8 @@ label { display: block; font-size: 0.9rem; font-weight: 700; margin: 0.7rem 0 0.
 @media (max-width: 860px) {
   .search-bar, .studio-layout, .split, .stat-row, .include-grid, .footer-grid, .ba-grid, .cta-inner { grid-template-columns: 1fr; }
   .home-hero { align-items: stretch; min-height: 0; }
-  .home-hero-content { padding: 2.2rem 0 2.4rem; max-width: none; }
+  .home-hero-grid { grid-template-columns: 1fr; gap: 1.4rem; padding: 2.2rem 0 3.2rem; }
+  .home-hero-content { padding: 0; max-width: none; }
   .home-hero h1 { max-width: none; }
   .home-hero-credit { left: 1rem; right: auto; }
   .link-cols, .letter-group ul { columns: 2; }

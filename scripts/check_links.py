@@ -52,6 +52,7 @@ ROOT_FILES = [
     "assets/search-index.json",
     "assets/geo-index.json",
     "assets/home-geo.js",
+    "assets/hero-feature.js",
     "assets/tools/tools.js",
     "assets/tools/bg-remover.js",
     "assets/tools/tools.css",

@@ -8,6 +8,7 @@ Stdlib only. Run after data/studios.json exists:
 
 from __future__ import annotations
 
+import hashlib
 import html
 import json
 import math
@@ -121,6 +122,115 @@ def http_url(value: str | None) -> str | None:
     if cleaned.lower().startswith(("https://", "http://")):
         return cleaned
     return None
+
+
+def is_real_studio_photo(url: str | None) -> bool:
+    """True for a real listing photo, not a Street View thumbnail."""
+    photo = http_url(url)
+    if not photo:
+        return False
+    lower = photo.lower()
+    return "streetview" not in lower and "streetviewpixels" not in lower
+
+
+def hero_feature_record(studio: dict) -> dict:
+    rating = studio.get("rating")
+    reviews = studio.get("review_count") or 0
+    rec = {
+        "path": studio["url_path"],
+        "name": studio["name"],
+        "city": studio["city"],
+        "photo": http_url(studio.get("photo")),
+    }
+    if rating is not None:
+        rec["rating"] = round(float(rating), 1)
+    if reviews:
+        rec["reviews"] = int(reviews)
+    return rec
+
+
+def pick_hero_feature_pool(studios: list[dict], pool_size: int = 48) -> list[dict]:
+    """Diverse quality listings for the homepage featured slider.
+
+    Prefer a real photo, a strong rating, and enough reviews or photos so the
+    card looks complete. City caps keep Houston from filling the pool. The
+    client shuffles this pool on each page load and prefers paid/claimed
+    listings when /api/hero-listings returns any.
+    """
+    eligible = []
+    for studio in studios:
+        if studio.get("business_status") == "CLOSED_TEMPORARILY":
+            continue
+        if not is_real_studio_photo(studio.get("photo")):
+            continue
+        if studio.get("rating") is None or float(studio["rating"]) < 4.5:
+            continue
+        if (studio.get("review_count") or 0) < 10:
+            continue
+        if (studio.get("photos_count") or 0) < 5:
+            continue
+        eligible.append(studio)
+    eligible.sort(key=lambda studio: hashlib.sha256(studio["place_id"].encode("utf-8")).hexdigest())
+    picked: list[dict] = []
+    seen: set[str] = set()
+    per_city: Counter = Counter()
+    for cap in (1, 2, 99):
+        for studio in eligible:
+            if len(picked) >= pool_size:
+                break
+            if studio["place_id"] in seen:
+                continue
+            if per_city[studio["city_slug"]] >= cap:
+                continue
+            picked.append(studio)
+            seen.add(studio["place_id"])
+            per_city[studio["city_slug"]] += 1
+        if len(picked) >= pool_size:
+            break
+    return [hero_feature_record(studio) for studio in picked]
+
+
+def hero_feature_slide_html(item: dict, index: int, total: int) -> str:
+    first = index == 0
+    hidden = "" if first else ' aria-hidden="true" inert'
+    current = " is-active" if first else ""
+    loading = 'fetchpriority="high"' if first else 'loading="lazy"'
+    rating = ""
+    if item.get("rating") is not None:
+        reviews = item.get("reviews") or 0
+        tail = ""
+        if reviews:
+            noun = "review" if int(reviews) == 1 else "reviews"
+            tail = f'<span class="hero-feature-reviews"> ({comma(int(reviews))} {noun})</span>'
+        rating = (
+            f'<p class="hero-feature-rating"><span aria-hidden="true">★</span> '
+            f'{float(item["rating"]):.1f}{tail}</p>'
+        )
+    city = f'<p class="hero-feature-city">{esc(item["city"])}, TX</p>' if item.get("city") else ""
+    alt = f'{item["name"]} in {item["city"]}, Texas' if item.get("city") else item["name"]
+    return f"""<article class="hero-feature-slide{current}" role="group" aria-roledescription="slide" aria-label="{index + 1} of {total}"{hidden}>
+        <a class="hero-feature-media" href="{esc(item["path"])}">
+          <img src="{esc(item["photo"])}" alt="{esc(alt)}" width="800" height="500" {loading} decoding="async" referrerpolicy="no-referrer">
+        </a>
+        <div class="hero-feature-caption">
+          <p class="hero-feature-label">Featured</p>
+          <p class="hero-feature-name">{esc(item["name"])}</p>
+          {city}
+          {rating}
+          <a class="hero-feature-link" href="{esc(item["path"])}">View studio <span aria-hidden="true">→</span></a>
+        </div>
+      </article>"""
+
+
+def hero_feature_dots_html(total: int) -> str:
+    bits = []
+    for i in range(total):
+        current = ' aria-current="true"' if i == 0 else ""
+        bits.append(
+            f'<button type="button" data-hero-feature-dot="{i}" '
+            f'aria-label="Featured studio {i + 1}"{current}></button>'
+        )
+    return "".join(bits)
 
 
 def safe_email(value: str | None) -> str:
@@ -630,11 +740,20 @@ class Site(DirectoryMixin, CategoryMixin, ExtrasMixin, GuidesMixin, TrustMixin, 
             for city in self.blog_cities[:12]
         )
         cities = "".join(self.city_card(city) for city in self.by_count)
+        pool = pick_hero_feature_pool(self.studios)
+        default_slides = pool[:5]
+        slides_html = "".join(
+            hero_feature_slide_html(item, index, len(default_slides))
+            for index, item in enumerate(default_slides)
+        )
+        dots_html = hero_feature_dots_html(len(default_slides)) if default_slides else ""
+        feature_json = json.dumps(pool, ensure_ascii=False, separators=(",", ":"))
         extra_head = (
             '<link rel="preload" as="image" type="image/webp" href="/images/hero/studio-desktop.webp" media="(min-width: 701px)" fetchpriority="high">\n'
             '<link rel="preload" as="image" type="image/webp" href="/images/hero/studio-mobile.webp" media="(max-width: 700px)" fetchpriority="high">\n'
+            '<script src="/assets/hero-feature.js" defer></script>\n'
         )
-        body = f"""<!-- Hero photo: Alexander Dummer, "Photographic studio", Unsplash (https://unsplash.com/photos/aS4Duj2j7r4). Published 16 August 2016. License: CC0 1.0 Public Domain. -->
+        body = f"""<!-- Hero backdrop photo: Alexander Dummer, "Photographic studio", Unsplash (https://unsplash.com/photos/aS4Duj2j7r4). Published 16 August 2016. License: CC0 1.0 Public Domain. -->
 <section class="home-hero">
   <div class="home-hero-media" aria-hidden="true">
     <picture>
@@ -644,25 +763,38 @@ class Site(DirectoryMixin, CategoryMixin, ExtrasMixin, GuidesMixin, TrustMixin, 
     </picture>
   </div>
   <div class="home-hero-overlay" aria-hidden="true"></div>
-  <div class="wrap home-hero-content">
-    <p class="eyebrow"><a href="/tx/">Texas directory</a></p>
-    <h1>Find the Best Photo Studios in Texas</h1>
-    <hr class="rule">
-    <p class="lede">{comma(studio_count)} photography studios across {comma(city_count)} cities. Pick your city to open its studios, or see the top-rated studios near you below.</p>
-    <form class="hero-city-search" id="hero-city-select" action="/cities/" method="get" onsubmit="var v=this.elements['city'].value;if(v){{location.href=v;}}return false;">
-      <label class="visually-hidden" for="city-select">Choose a Texas city</label>
-      <select id="city-select" name="city" onchange="if(this.value)location.href=this.value">{datalist}</select>
-      <button class="btn btn-orange" type="submit">Go</button>
-    </form>
-    <script type="application/json" id="city-paths">{json.dumps(city_paths, ensure_ascii=False, separators=(",", ":"))}</script>
-    <div class="hero-actions">
-      <a class="btn btn-orange" href="#cities">Browse Cities</a>
-      <a class="btn btn-ghost" href="/services/">Photo services</a>
+  <div class="wrap home-hero-grid">
+    <div class="home-hero-content">
+      <p class="eyebrow"><a href="/tx/">Texas directory</a></p>
+      <h1>Find the Best Photo Studios in Texas</h1>
+      <hr class="rule">
+      <p class="lede">{comma(studio_count)} photography studios across {comma(city_count)} cities. Pick your city to open its studios, or see the top-rated studios near you below.</p>
+      <form class="hero-city-search" id="hero-city-select" action="/cities/" method="get" onsubmit="var v=this.elements['city'].value;if(v){{location.href=v;}}return false;">
+        <label class="visually-hidden" for="city-select">Choose a Texas city</label>
+        <select id="city-select" name="city" onchange="if(this.value)location.href=this.value">{datalist}</select>
+        <button class="btn btn-orange" type="submit">Go</button>
+      </form>
+      <script type="application/json" id="city-paths">{json.dumps(city_paths, ensure_ascii=False, separators=(",", ":"))}</script>
+      <div class="hero-actions">
+        <a class="btn btn-orange" href="#cities">Browse Cities</a>
+        <a class="btn btn-ghost" href="/services/">Photo services</a>
+      </div>
+      <p class="hero-chip-label">Popular cities</p>
+      <div class="hero-chips">{chips}</div>
     </div>
-    <p class="hero-chip-label">Popular cities</p>
-    <div class="hero-chips">{chips}</div>
+    <aside class="hero-feature" id="hero-feature" aria-roledescription="carousel" aria-label="Featured photo studios">
+      <div class="hero-feature-viewport">
+        {slides_html}
+      </div>
+      <div class="hero-feature-ui">
+        <button type="button" class="hero-feature-nav" data-hero-feature-prev aria-label="Previous featured studio"><span aria-hidden="true">‹</span></button>
+        <div class="hero-feature-dots" role="group" aria-label="Choose a featured studio">{dots_html}</div>
+        <button type="button" class="hero-feature-nav" data-hero-feature-next aria-label="Next featured studio"><span aria-hidden="true">›</span></button>
+      </div>
+      <script type="application/json" id="hero-feature-data">{feature_json}</script>
+    </aside>
   </div>
-  <p class="home-hero-credit">Photo: <a href="https://unsplash.com/photos/aS4Duj2j7r4" rel="noopener noreferrer">Alexander Dummer / Unsplash</a> (CC0)</p>
+  <p class="home-hero-credit">Backdrop photo: <a href="https://unsplash.com/photos/aS4Duj2j7r4" rel="noopener noreferrer">Alexander Dummer / Unsplash</a> (CC0)</p>
 </section>
 <section class="section section-search"><div class="wrap">
   <div class="search-bar" role="search">
@@ -1183,6 +1315,7 @@ class Site(DirectoryMixin, CategoryMixin, ExtrasMixin, GuidesMixin, TrustMixin, 
         (assets / "search-index.json").write_text(json.dumps(index, ensure_ascii=False), encoding="utf-8")
         shutil.copyfile(ROOT / "assets" / "site.css", assets / "site.css")
         shutil.copyfile(ROOT / "assets" / "site.js", assets / "site.js")
+        shutil.copyfile(ROOT / "assets" / "hero-feature.js", assets / "hero-feature.js")
         shutil.copyfile(ROOT / "assets" / "lead-form.js", assets / "lead-form.js")
         shutil.copyfile(ROOT / "assets" / "blob-upload.js", assets / "blob-upload.js")
         shutil.copyfile(ROOT / "assets" / "directory.css", assets / "directory.css")
