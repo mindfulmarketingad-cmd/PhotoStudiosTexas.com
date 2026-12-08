@@ -683,6 +683,37 @@ class Site(DirectoryMixin, CategoryMixin, ExtrasMixin, GuidesMixin, TrustMixin, 
 {self.header(active)}
 <main id="main">{body}</main>
 {self.footer()}
+<aside id="gear-popup" class="gear-popup" role="dialog" aria-modal="false" aria-labelledby="gear-popup-title" hidden>
+  <button type="button" class="gear-popup-close" aria-label="Close camera gear message" data-gear-popup-close><svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+  <p id="gear-popup-title" class="gear-popup-title">Check out new camera gear</p>
+  <a class="btn btn-orange gear-popup-btn" href="https://www.amazon.com/s?k=camera+gear&amp;tag=mindfulmar026-20" rel="sponsored nofollow noopener" target="_blank" data-gear-popup-link>Shop camera gear</a>
+  <p class="gear-popup-note">As an Amazon Associate we earn from qualifying purchases.</p>
+</aside>
+<script>
+(function () {{
+  var DELAY = 10000, HIDE_MS = 7 * 864e5, SK = 'pstGearPopupShown', DK = 'pstGearPopupDismissedAt';
+  var el = document.getElementById('gear-popup');
+  if (!el) return;
+  function get(s, k) {{ try {{ return window[s].getItem(k); }} catch (e) {{ return null; }} }}
+  function set(s, k, v) {{ try {{ window[s].setItem(k, v); }} catch (e) {{}} }}
+  if (get('sessionStorage', SK)) return;
+  var d = Number(get('localStorage', DK) || 0);
+  if (d && Date.now() - d < HIDE_MS) return;
+  function hide() {{
+    el.classList.remove('is-visible');
+    setTimeout(function () {{ el.hidden = true; }}, 300);
+    set('localStorage', DK, String(Date.now()));
+  }}
+  setTimeout(function () {{
+    if (get('sessionStorage', SK)) return;
+    el.hidden = false; void el.offsetWidth; el.classList.add('is-visible');
+    set('sessionStorage', SK, '1');
+  }}, DELAY);
+  el.querySelector('[data-gear-popup-close]').addEventListener('click', hide);
+  el.querySelector('[data-gear-popup-link]').addEventListener('click', hide);
+  document.addEventListener('keydown', function (e) {{ if (e.key === 'Escape' && !el.hidden) hide(); }});
+}})();
+</script>
 <script src="/assets/site-config.js"></script>
 <script src="/assets/site.js"></script>
 <script src="/assets/lead-form.js" defer></script>{extra_js}

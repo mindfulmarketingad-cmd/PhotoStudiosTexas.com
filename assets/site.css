@@ -1017,3 +1017,40 @@ label { display: block; font-size: 0.9rem; font-weight: 700; margin: 0.7rem 0 0.
 .btn-link { background: none; border: 0; padding: 0.2rem 0; font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; color: inherit; }
 .claim-cta { margin: 0.4rem 0 0.2rem; }
 .featured-badge { background: #fff3e0; color: #a0430a; border-color: #f0b27a; margin-left: 0.4rem; }
+
+/* Camera gear slide-in (10s, bottom-right card / mobile bottom bar; fixed, no layout shift) */
+.gear-popup {
+  position: fixed; right: 18px; bottom: 18px; z-index: 60;
+  width: 310px; max-width: calc(100vw - 36px);
+  background: var(--paper); color: var(--ink);
+  border: 1px solid var(--line); border-top: 3px solid var(--orange);
+  box-shadow: 0 10px 30px rgba(17, 17, 17, 0.18);
+  padding: 16px 44px 14px 16px;
+  transform: translateY(16px); opacity: 0;
+  transition: transform 0.3s ease, opacity 0.3s ease;
+}
+.gear-popup[hidden] { display: none; }
+.gear-popup.is-visible { transform: translateY(0); opacity: 1; }
+.gear-popup-close {
+  position: absolute; top: 6px; right: 6px; width: 32px; height: 32px;
+  border: 0; border-radius: 50%; background: var(--sand); color: var(--ink);
+  display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.gear-popup-close:hover { background: var(--line); }
+.gear-popup-title { margin: 0 0 10px; font-family: Georgia, "Iowan Old Style", "Palatino Linotype", Palatino, serif; font-weight: 700; font-size: 1.1rem; line-height: 1.25; }
+.gear-popup .gear-popup-btn { padding: 0.55rem 0.9rem; font-size: 0.9rem; }
+.gear-popup-note { margin: 10px 0 0; font-size: 0.72rem; color: var(--muted); line-height: 1.35; }
+@media (max-width: 640px) {
+  .gear-popup {
+    left: 0; right: 0; bottom: 0; width: auto; max-width: none;
+    border-left: 0; border-right: 0; border-bottom: 0;
+    padding: 10px 44px 8px 14px;
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 10px;
+  }
+  .gear-popup[hidden] { display: none; }
+  .gear-popup-title { grid-column: 1; margin: 0; font-size: 0.98rem; }
+  .gear-popup .gear-popup-btn { grid-column: 2; grid-row: 1 / span 2; padding: 0.45rem 0.7rem; font-size: 0.82rem; }
+  .gear-popup-note { grid-column: 1; margin: 2px 0 0; font-size: 0.66rem; }
+  .gear-popup-close { top: 4px; right: 4px; width: 30px; height: 30px; }
+}
+@media (prefers-reduced-motion: reduce) { .gear-popup { transition: none; } }
