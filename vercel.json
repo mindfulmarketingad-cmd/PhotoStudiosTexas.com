@@ -6,6 +6,7 @@
   "cleanUrls": true,
   "trailingSlash": true,
   "functions": {
+    "api/lead.js": { "includeFiles": "data/studio-emails.json" },
     "api/pet-generate.js": { "maxDuration": 60 },
     "api/headshot-generate.js": { "maxDuration": 60 }
   },
