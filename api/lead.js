@@ -11,6 +11,12 @@ const SERVICE_KEY = process.env.LEADS_SUPABASE_SERVICE_ROLE_KEY || "";
 const SITE_TAG = "photostudiostexas.com";
 const TO = process.env.FORM_TO_EMAIL || "mindfulmarketingad@gmail.com";
 const FROM = process.env.FORM_FROM_EMAIL || "Photo Studios Texas <forms@accessbell.co>";
+// Leads forwarded to the studio the visitor picked go out from this verified sender, reply-to = the visitor.
+const STUDIO_FROM = process.env.STUDIO_LEAD_FROM || "Photo Studios Texas <hello@photostudiostexas.com>";
+const TEST_INBOX = "qzttj5yb@mail.grokbot.com"; // the only address /tx/zz-test... test listings may email
+const SITE = "https://photostudiostexas.com";
+const STUDIO_EMAILS = (() => { try { return require("../data/studio-emails.json"); } catch (e) { return {}; } })();
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 function clean(value, max) {
   return String(value == null ? "" : value).replace(/\r\n/g, "\n").trim().slice(0, max);
@@ -69,6 +75,70 @@ async function saveToSupabase(row) {
     return true;
   } catch (e) {
     console.error("Supabase insert error", e);
+    return false;
+  }
+}
+
+// Studio the lead is about, taken from the listing page URL (/tx/<city>/<slug>/), never from a free-text field.
+function studioKeyFrom(pageUrl, slug) {
+  let path = "";
+  try { path = new URL(pageUrl).pathname; } catch (e) { return ""; }
+  const m = /^\/tx\/([a-z0-9-]{1,80})\/([a-z0-9-]{1,120})\/?$/.exec(path);
+  return m && (!slug || m[2] === slug) ? `${m[1]}--${m[2]}` : "";
+}
+
+// Contact email for a studio: an active claimed listing's owner/profile email first, else the email published
+// on the studio's own website (data/studio-emails.json). Never guessed. Returns { to, source } or null.
+async function studioContact(key) {
+  if (!key) return null;
+  if (key.startsWith("zz-test--")) return { to: TEST_INBOX, source: "test listing" };
+  try {
+    const core = require("../lib/claims/core");
+    const rec = await core.getRecord(key);
+    if (rec && rec.status === "active") {
+      const e = (rec.approved && rec.approved.email) || rec.ownerEmail || "";
+      if (EMAIL_RE.test(e)) return { to: e, source: "claimed listing" };
+    }
+  } catch (e) {
+    console.error("claim lookup failed", e && e.message);
+  }
+  const e = STUDIO_EMAILS[key];
+  return e && EMAIL_RE.test(e) ? { to: e, source: "listing data" } : null;
+}
+
+// Junk filter for the studio copy: sales pitches and link drops are kept for David but not forwarded.
+function looksLikeSpam({ name, email, phone, message }, isTestKey) {
+  const m = String(message || "");
+  if (/https?:\/\/|www\.|unsubscribe|\b[a-z0-9-]+\.(com|org|net|biz|io|co)\b\/?/i.test(m)) return "message contains a link";
+  if (/\b(seo|backlinks?|instagram (growth|followers)|followers|web ?design|guest post|crypto|bitcoin|casino|loan|our (team|services|prices)|we (offer|provide|help)|grow your|your (website|business) (could|can))\b/i.test(m)) return "sales pitch wording";
+  if (/^(\+?0+|1+)$/.test(String(phone || "").replace(/\D/g, ""))) return "placeholder phone number";
+  if (/^TEST\b/i.test(name) && !isTestKey) return "test submission";
+  return "";
+}
+
+async function forwardToStudio(contact, lead) {
+  const key = process.env.RESEND_API_KEY;
+  if (!key || !contact) return false;
+  const rows = [["Name", lead.name], ["Email", lead.email], ["Phone", lead.phone], ["Session type", lead.service], ["Preferred date", lead.date], ["City", lead.city]].filter(([, v]) => v);
+  const claim = `${SITE}/claim-listing/?studio=${encodeURIComponent(lead.studioName || "")}&url=${encodeURIComponent(lead.path || "")}`;
+  const intro = `Someone asked about ${lead.studioName || "your studio"} on PhotoStudiosTexas.com. Reply to this email to reach them directly.`;
+  const tail = `This inquiry came in through PhotoStudiosTexas.com, a free directory of Texas photo studios. Claim your listing to update your details and get more inquiries: ${claim}`;
+  const text = `${intro}\n\n${rows.map(([k, v]) => `${k}: ${v}`).join("\n")}${lead.message ? `\n\nMessage:\n${lead.message}` : ""}\n\n--\n${tail}`;
+  const html = `<div style="font:15px/1.5 -apple-system,Segoe UI,Arial,sans-serif;color:#111"><h2 style="margin:0 0 8px;color:#e8590c">New inquiry from PhotoStudiosTexas.com</h2>`
+    + `<p style="margin:0 0 12px">${esc(intro)}</p><table cellpadding="4">`
+    + rows.map(([k, v]) => `<tr><td style="color:#666;vertical-align:top">${esc(k)}</td><td><strong>${esc(v)}</strong></td></tr>`).join("")
+    + `</table>${lead.message ? `<p style="white-space:pre-wrap;border-left:3px solid #e8590c;padding-left:12px">${esc(lead.message)}</p>` : ""}`
+    + `<p style="font-size:13px;color:#666;border-top:1px solid #ddd;padding-top:10px;margin-top:20px">This inquiry came in through <a href="${SITE}/">PhotoStudiosTexas.com</a>, a free directory of Texas photo studios. <a href="${esc(claim)}">Claim your listing</a> to update your details and get more inquiries.</p></div>`;
+  try {
+    const r = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ from: STUDIO_FROM, to: [contact.to], reply_to: lead.email, subject: `New inquiry from PhotoStudiosTexas.com: ${lead.name}`, text, html }),
+    });
+    if (!r.ok) console.error("Studio forward error", r.status, await r.text());
+    return r.ok;
+  } catch (e) {
+    console.error("Studio forward failed", e);
     return false;
   }
 }
@@ -151,10 +221,25 @@ module.exports = async function handler(req, res) {
   };
 
   const stored = await saveToSupabase(row);
+
+  // Forward to the studio the lead is about (not the homepage "any studio" form).
+  let forwardNote = "";
+  if (studioName || studioSlug) {
+    const key = studioKeyFrom(pageUrl, studioSlug);
+    const spam = looksLikeSpam({ name, email, phone, message }, key.startsWith("zz-test--"));
+    const contact = spam ? null : await studioContact(key);
+    if (spam) forwardNote = `NOT forwarded to studio (${spam})`;
+    else if (!key) forwardNote = "NOT forwarded to studio (could not identify the listing)";
+    else if (!contact) forwardNote = "NOT forwarded: no studio email on file";
+    else {
+      const ok = await forwardToStudio(contact, { name, email, phone, service, date, city, message, studioName, path: `/tx/${key.replace("--", "/")}/` });
+      forwardNote = ok ? `Forwarded to studio (${contact.source}): ${contact.to}` : `Forward to studio FAILED (${contact.to})`;
+    }
+  }
   const fields = [
     ["Source", `${SITE_TAG} / ${pageKey}`], ["Name", name], ["Email", email], ["Phone", phone],
     ["Studio", studioName], ["Service", service], ["City", city], ["Preferred date", date],
-    ["Page", pageUrl], ["Saved to Supabase", stored ? "yes" : "NO - check LEADS_SUPABASE_SERVICE_ROLE_KEY"],
+    ["Page", pageUrl], ["Studio copy", forwardNote], ["Saved to Supabase", stored ? "yes" : "NO - check LEADS_SUPABASE_SERVICE_ROLE_KEY"],
   ].filter(([, v]) => v);
   const emailed = await sendEmail(`[PhotoStudiosTexas] Book Now${test}: ${studioName || city || name}`, fields, message, email);
 
