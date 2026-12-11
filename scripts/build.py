@@ -372,6 +372,7 @@ class Site(DirectoryMixin, CategoryMixin, ExtrasMixin, GuidesMixin, TrustMixin, 
         self.featured = self._featured()
         self.primary_service = self.services[0]
         self.pages: list[tuple[str, str]] = []
+        self.page_lastmod: dict[str, str] = {}
         self.year = 2026
         self.content_stats = {
             "rich_cities": 0,
@@ -1295,13 +1296,17 @@ class Site(DirectoryMixin, CategoryMixin, ExtrasMixin, GuidesMixin, TrustMixin, 
         target.write_text(document, encoding="utf-8")
 
     def build_feeds(self) -> None:
-        urls = [self.abs_url(path) for path, _relative in self.pages]
         body = [
             '<?xml version="1.0" encoding="UTF-8"?>',
             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
         ]
-        for url in urls:
-            body.append(f"  <url><loc>{esc(url)}</loc></url>")
+        for path, _relative in self.pages:
+            url = self.abs_url(path)
+            lastmod = self.page_lastmod.get(path)
+            if lastmod:
+                body.append(f"  <url><loc>{esc(url)}</loc><lastmod>{esc(lastmod)}</lastmod></url>")
+            else:
+                body.append(f"  <url><loc>{esc(url)}</loc></url>")
         body.append("</urlset>\n")
         (DIST / "sitemap.xml").write_text("\n".join(body), encoding="utf-8")
         robots = (
@@ -1403,6 +1408,7 @@ class Site(DirectoryMixin, CategoryMixin, ExtrasMixin, GuidesMixin, TrustMixin, 
             f"{stats['studio_blurbs']} studio pages with a website description, "
             f"{stats['studio_booking_links']} studio pages with a booking link, "
             f"{stats['studio_glance']} studio pages with an at-a-glance block, "
+            f"{stats.get('studio_checked_details', 0)} studio pages with hand-checked details, "
             f"{stats['guides']} guides, "
             f"{stats['price_mentions']} pages that cite a published price."
         )

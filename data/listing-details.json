@@ -1,0 +1,91 @@
+{
+  "_about": "Hand-checked listing details. Each entry lists only facts read on the studio's own website or from a place lookup on the date in 'checked'. Anything the studio does not publish goes in 'not_published' instead of being guessed.",
+  "studios": {
+    "ChIJP4nJ-K5nXIYRDgGCiCG9_Ks": {
+      "checked": "2026-12-11",
+      "title": "Cady San Antonio | Senior Portrait Studio, Hours and Reviews",
+      "lede": "Cady's San Antonio studio is one of the company's senior portrait studios. Cady's website says it photographs high school seniors, picture day, and graduation at 29 studios in 13 states, including six in Texas.",
+      "sources": [
+        {
+          "label": "Cady San Antonio location page (home.cady.com)",
+          "url": "https://home.cady.com/locations/san-antonio/"
+        },
+        {
+          "label": "Cady studio locations page (home.cady.com)",
+          "url": "https://home.cady.com/locations/"
+        },
+        {
+          "label": "Cady senior session prep page (home.cady.com)",
+          "url": "https://home.cady.com/senior-session-prep/"
+        },
+        {
+          "label": "Nearby restaurants from a Google Places lookup",
+          "url": ""
+        }
+      ],
+      "facts": [
+        [
+          "Sessions",
+          "Senior portraits. The location page also lists cap and gown images, graduation ceremony, athletic, and underclass pictures."
+        ],
+        [
+          "Hours (studio website)",
+          "Wednesday to Sunday, 9 AM to 8 PM. Closed Monday and Tuesday. The Google listing also shows Thursday as closed, so confirm before a Thursday visit."
+        ],
+        [
+          "Holiday closures",
+          "The location page lists closures on September 1, November 27, December 24, December 25, December 31, and January 1."
+        ],
+        [
+          "Booking",
+          "The location page's Book Now button goes to Cady's own online booking site. You can also send a request through the form on this page."
+        ],
+        [
+          "Check-in",
+          "Guests check in with an Experience Ambassador at the front desk."
+        ],
+        [
+          "Sets",
+          "The page describes indoor 3D scenes and outdoor locations. It does not name the scenes at this studio."
+        ],
+        [
+          "Hair and makeup",
+          "Cady's prep page says studio stylists are available with select sessions, from dry hair styling to makeup."
+        ],
+        [
+          "Guests",
+          "The prep page invites parents, guardians, siblings, friends, and pets."
+        ],
+        [
+          "Parking",
+          "Parking is available in front of the studio, according to the location page."
+        ]
+      ],
+      "not_published": [
+        "session prices or package costs",
+        "studio square footage",
+        "lighting and camera equipment",
+        "a cyclorama wall"
+      ],
+      "nearby_food": [
+        {
+          "name": "Picnikins Patio Cafe",
+          "note": "same address, open Monday to Saturday, 10:45 AM to 3 PM"
+        },
+        {
+          "name": "Sapporo Sushi & Asian Fusion",
+          "note": "about 0.05 miles"
+        },
+        {
+          "name": "Big'z Burger Joint UTSA",
+          "note": "about half a mile, on UTSA Boulevard"
+        },
+        {
+          "name": "Smokey Mo's TX BBQ",
+          "note": "about 0.7 miles"
+        }
+      ],
+      "nearby_note": "Distances are straight-line from the studio's map pin. Restaurant hours change, so check before you go."
+    }
+  }
+}

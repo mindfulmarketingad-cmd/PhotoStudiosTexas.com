@@ -55,6 +55,17 @@ GUIDE_DEFS = [
         "category_id": "headshots",
     },
     {
+        "slug": "austin-headshot-studios",
+        "title": "Austin Headshot Studios: How to Pick One and Prepare",
+        "short": "Austin headshot guide",
+        "description": "How to choose an Austin headshot studio: separating photographer-led sessions from room rentals, reading review counts, hours, and booking links, plus a shortlist.",
+        "kind": "specialty",
+        "city_slug": "austin",
+        "spec_id": "headshots",
+        "category_id": "headshots",
+        "published": "2026-12-11",
+    },
+    {
         "slug": "houston-boudoir-studios",
         "title": "Houston Boudoir Studios: How to Choose and What to Ask",
         "short": "Houston boudoir guide",
@@ -87,10 +98,25 @@ GUIDE_DEFS = [
 ]
 GUIDE_BY_SLUG = {guide["slug"]: guide for guide in GUIDE_DEFS}
 CROSS_LINK_CITIES = {
-    "headshots": {"houston", "dallas", "san-antonio", "fort-worth", "carrollton", "denton"},
+    "headshots": {"houston", "dallas", "san-antonio", "fort-worth", "austin", "carrollton", "denton"},
     "boudoir": {"houston"},
 }
 PUBLISHED = "2026-12-01"
+
+
+def guide_published(guide: dict) -> str:
+    return guide.get("published") or PUBLISHED
+
+
+def guide_updated(guide: dict) -> str:
+    return guide.get("updated") or guide_published(guide)
+
+
+def fmt_day(iso: str) -> str:
+    year, month, day = (int(part) for part in iso.split("-"))
+    months = ["January", "February", "March", "April", "May", "June", "July",
+              "August", "September", "October", "November", "December"]
+    return f"{months[month - 1]} {day}, {year}"
 
 
 def esc(value) -> str:
@@ -252,13 +278,17 @@ class GuidesMixin:
         path = self.guide_path(guide)
         crumbs = [("Home", "/"), ("Blog", "/blog/"), (guide["short"], None)]
         faq_html = "".join(f"<dt>{esc(q)}</dt><dd>{esc(a)}</dd>" for q, a in faq)
+        published, updated = guide_published(guide), guide_updated(guide)
+        byline = f'Published <time datetime="{published}">{fmt_day(published)}</time>'
+        if updated != published:
+            byline += f' · Updated <time datetime="{updated}">{fmt_day(updated)}</time>'
         body = f"""<div class="wrap page-head head-split">
   <div class="head-copy">
     {self.crumbs(crumbs)}
     <p class="eyebrow"><a href="/blog/">Blog</a></p>
     <h1>{esc(guide["title"])}</h1>
     <hr class="rule">
-    <p class="muted">Published <time datetime="{PUBLISHED}">December 1, 2026</time> · Written from the public listings in this directory</p>
+    <p class="muted">{byline} · Written from the public listings in this directory</p>
   </div>
   <figure class="featured"><img src="{esc(image["src"])}" alt="{esc(image["alt"])}" width="{image["width"]}" height="{image["height"]}" fetchpriority="high" decoding="async"></figure>
 </div>
@@ -279,7 +309,7 @@ class GuidesMixin:
         article = {
             "@context": "https://schema.org", "@type": "Article",
             "headline": guide["title"], "description": guide["description"],
-            "image": [image["abs"]], "datePublished": PUBLISHED, "dateModified": PUBLISHED,
+            "image": [image["abs"]], "datePublished": published, "dateModified": updated,
             "author": {"@type": "Organization", "name": "PhotoStudiosTexas.com", "url": self.abs_url("/")},
             "publisher": {"@type": "Organization", "name": "PhotoStudiosTexas.com",
                           "logo": {"@type": "ImageObject", "url": self.abs_url("/icon-512.png")}},
@@ -291,6 +321,7 @@ class GuidesMixin:
             [self.breadcrumb_schema(crumbs, path), article, copy.faq_schema(faq)],
             image=image, directory=True))
         self.content_stats["guides"] += 1
+        self.page_lastmod[path] = updated
 
     def _category_href(self, spec_id: str) -> str:
         return f"/categories/{cat.CAT_BY_ID[spec_id][1]}/"
@@ -515,6 +546,79 @@ class GuidesMixin:
         ]
         image = {**self.city_image(city), "alt": "Fort Worth, Texas photo studio directory"}
         self._publish(guide, body, faq, image, "Headshot studios in Fort Worth, Texas")
+
+    def _guide_austin_headshots(self, guide: dict) -> None:
+        city = self.city_by_slug["austin"]
+        members = self._members(city, "headshots")
+        profile = self.group_profile(city, members, "headshots")
+        path = f"{city.path}headshots/"
+        member_ids = {studio["place_id"] for studio in members}
+        rental_ids = {studio["place_id"] for studio in city.studios if "rental" in self.info[studio["place_id"]]["specs"]}
+        both = len(member_ids & rental_ids)
+        spec_pages = self.spec_pages.get(city.slug) or {}
+        rental_link = (
+            f'<a href="{city.path}{si.SPEC_BY_ID["rental"][2]}/">Austin studio rental listings</a>'
+            if "rental" in spec_pages else "the studio rental listings"
+        )
+        overlap = (
+            f"{copy.comma(both)} of the Austin headshot listings also show evidence of studio rental, so read those pages closely before you book a work photo."
+            if both else "None of the Austin headshot listings also show studio rental evidence, which makes the two lists easier to keep apart."
+        )
+        body = f"""
+  <div class="blog-intro">
+    <p>{copy.comma(profile["count"])} of the {copy.comma(profile["city_count"])} Austin studios in this directory have evidence they offer headshots: the word appears in the business name, the Google categories, or the studio's own website. A studio left off this list may still take portraits. We just did not find headshots named in its public listing.</p>
+    <p>This guide covers how to tell a directed headshot session from a room you rent, how to read the Austin numbers, and what to bring. The full comparison table is the <a href="{path}">Austin headshots page</a>. The shortlist at the end is the eight operational studios with the strongest review-weighted scores. No studio paid for a place on it.</p>
+  </div>
+  <section class="section-block" id="session-or-rental">
+    <h2>A headshot session or a studio rental</h2>
+    <p>Austin has a lot of studios that rent space to photographers and video crews. A rental can be the right call if you are bringing your own photographer. It is the wrong call if you expected someone to set the light and pose you. {overlap} The rental side is listed separately on {rental_link}.</p>
+    <p>If you want to shoot yourself with a remote, that is a third product. It is covered in <a href="/blog/self-photo-studio-vs-traditional-photo-studio/">self photo studio vs traditional photo studio</a>. For a LinkedIn, company, or speaker photo, a photographer-led session is the usual choice.</p>
+  </section>
+  <section class="section-block" id="numbers">
+    <h2>How to read the Austin numbers</h2>
+    <p>{_review_sentence(profile)} A perfect score from a handful of reviews can sort below a 4.8 with hundreds, because the score pulls small samples toward the Texas average. The same formula ranks every Austin studio in <a href="/blog/best-photo-studios-in-austin-tx/">the Austin city guide</a>.</p>
+    <p>{_hours_sentence(profile)} {_booking_sentence(profile)}</p>
+    {_geo_paragraph(profile, "The Austin headshot listings")}
+    {_price_paragraph(profile)}
+  </section>
+  <section class="section-block" id="ask">
+    <h2>Questions to ask before you pay</h2>
+    <ul class="plain-list">
+      <li>How many retouched images are included, and what does an extra one cost?</li>
+      <li>Is the background a paper sweep, a painted wall, or a set, and can you choose the color?</li>
+      <li>How long is the appointment, and how many outfit changes fit in it?</li>
+      <li>When will you see the gallery, and when will the finished files arrive?</li>
+      <li>For a team, can the studio keep the crop, light, and background the same across everyone?</li>
+    </ul>
+    <p>None of these answers are fields in the listing data, so the studio pages do not guess them.</p>
+  </section>
+  <section class="section-block" id="prepare">
+    <h2>What to bring</h2>
+    <p>Bring two solid-color tops and wear your hair and glasses the way you do on a normal workday. Small patterns and bright white fabric are harder to crop tightly. If the photo is for a deadline, such as a conference speaker page or a new staff directory, put the date in the booking note so the studio can tell you whether its turnaround works.</p>
+  </section>
+  <section class="section-block" id="shortlist">
+    <h2>Austin headshot shortlist</h2>
+    <p>Operational studios with headshot evidence, sorted by review-weighted score. Studios with no Google reviews are left out here and still appear on the <a href="{path}">Austin headshots page</a>.</p>
+    {self._shortlist_html(members, city)}
+  </section>
+  <p><a href="{city.path}">All Austin photo studios</a> · <a href="{self._category_href("headshots")}">Headshot studios across Texas</a> · <a href="/blog/how-to-choose-a-photo-studio-near-you/">How to choose a photo studio</a></p>
+"""
+        faq = _data_faq(profile, "headshots in Austin", path) + [
+            (
+                "Is a studio rental the same as a headshot session?",
+                "No. A rental gives you the room and sometimes the lights. A headshot session includes a photographer who sets the light and directs you. Some Austin studios offer both, so check the listing and ask which one you are booking.",
+            ),
+            (
+                "What should I wear for Austin headshots?",
+                "Solid colors you would wear to work, with your usual hair and glasses, plus a second top. Avoid tiny patterns if the photo will be cropped tight.",
+            ),
+            (
+                "Do you rank Austin headshot studios by payment?",
+                "No. The shortlist uses a published review-weighted score. Studios do not pay to be listed or ranked.",
+            ),
+        ]
+        image = {**self.city_image(city), "alt": "Austin, Texas photo studio directory"}
+        self._publish(guide, body, faq, image, "Headshot studios in Austin, Texas")
 
     def _guide_houston_boudoir(self, guide: dict) -> None:
         city = self.city_by_slug["houston"]
@@ -755,6 +859,7 @@ class GuidesMixin:
             "dallas-headshot-studios": self._guide_dallas_headshots,
             "san-antonio-headshot-studios": self._guide_san_antonio_headshots,
             "fort-worth-headshot-studios": self._guide_fort_worth_headshots,
+            "austin-headshot-studios": self._guide_austin_headshots,
             "houston-boudoir-studios": self._guide_houston_boudoir,
             "self-photo-studio-vs-traditional-photo-studio": self._guide_self_vs_traditional,
             "how-to-choose-a-photo-studio-near-you": self._guide_how_to_choose,

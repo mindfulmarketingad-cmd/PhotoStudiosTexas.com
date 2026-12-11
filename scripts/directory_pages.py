@@ -11,6 +11,7 @@ import json
 import math
 import re
 from collections import Counter, defaultdict
+from datetime import date as dt_date
 from pathlib import Path
 
 import categories as cat
@@ -88,6 +89,10 @@ class DirectoryMixin:
         cat_path = ROOT / "data" / "category-evidence.json"
         cat_ev = json.loads(cat_path.read_text(encoding="utf-8")).get("studios", {}) if cat_path.is_file() else {}
         self.cat_ev: dict[str, dict] = {pid: v["categories"] for pid, v in cat_ev.items()}
+        details_path = ROOT / "data" / "listing-details.json"
+        self.details: dict[str, dict] = (
+            json.loads(details_path.read_text(encoding="utf-8")).get("studios", {}) if details_path.is_file() else {}
+        )
         self.info: dict[str, dict] = {}
         raw_blurbs: dict[str, str] = {}
         for studio in self.studios:
@@ -474,6 +479,47 @@ class DirectoryMixin:
         self._bump("studio_glance")
         body = "".join(f"<dt>{esc(label)}</dt><dd>{value}</dd>" for label, value in rows)
         return f'<section class="section-block" id="at-a-glance"><h2>At a glance</h2><dl class="facts glance">{body}</dl></section>'
+
+    def checked_details_section(self, studio: dict) -> str:
+        """Hand-checked details from the studio's own site, with sources and a checked date."""
+        detail = self.details.get(studio["place_id"])
+        if not detail:
+            return ""
+        checked = detail["checked"]
+        day = dt_date.fromisoformat(checked)
+        checked_label = f"{day.strftime('%B')} {day.day}, {day.year}"
+        rows = "".join(f"<dt>{esc(label)}</dt><dd>{esc(text)}</dd>" for label, text in detail.get("facts", []))
+        missing = detail.get("not_published") or []
+        missing_html = ""
+        if missing:
+            missing_html = (
+                f"<p>Not published by the studio as of this check: {esc(si.join_list(missing))}. "
+                "Ask the studio if you need them. This page does not estimate them.</p>"
+            )
+        food = detail.get("nearby_food") or []
+        food_html = ""
+        if food:
+            items = "".join(f"<li>{esc(item['name'])} <span class=\"muted\">({esc(item['note'])})</span></li>" for item in food)
+            note = detail.get("nearby_note") or ""
+            food_html = (
+                '<h3>Food nearby</h3>'
+                f'<ul class="plain-list">{items}</ul>'
+                + (f'<p class="note">{esc(note)}</p>' if note else "")
+            )
+        # Sources are named, not linked: studio homepages stay unlinked on this site.
+        sources = "".join(f'<li>{esc(src["label"])}</li>' for src in detail.get("sources", []))
+        lede = f'<p>{esc(detail["lede"])}</p>' if detail.get("lede") else ""
+        self._bump("studio_checked_details")
+        return f"""<section class="section-block" id="checked-details">
+  <h2>Checked details</h2>
+  <p class="muted">Checked against the studio's own website on <time datetime="{esc(checked)}">{checked_label}</time>.</p>
+  {lede}
+  <dl class="facts glance">{rows}</dl>
+  {missing_html}
+  {food_html}
+  <h3>Sources</h3>
+  <ul class="plain-list">{sources}</ul>
+</section>"""
 
     def website_section(self, info: dict) -> str:
         blurb = (info.get("blurb") or "").strip()
@@ -934,6 +980,7 @@ class DirectoryMixin:
       {self.actions_html(studio)}
       <div id="owner-profile" data-path="{esc(studio["url_path"])}"></div>
       {self.glance_section(studio, info)}
+      {self.checked_details_section(studio)}
       {self.website_section(info)}
       {self.studio_guide_line(studio, city)}
       <p class="summary">{esc(info["summary"])}</p>
@@ -957,7 +1004,11 @@ class DirectoryMixin:
   {self.nearby_html(city)}
   <p><a href="{city.path}">All photo studios in {esc(city.name)}</a></p>
 </div>"""
+        detail = self.details.get(studio["place_id"]) or {}
+        title = detail.get("title") or title
         bits = [f"{studio['name']} is a {category.lower()} in {city.name}, Texas."]
+        if detail.get("lede"):
+            bits = [detail["lede"].split(". ")[0].rstrip(".") + "."]
         if studio.get("rating") is not None and studio.get("review_count"):
             bits.append(f"Rated {float(studio['rating']):.1f} from {int(studio['review_count'])} reviews.")
         labels = [si.SPEC_BY_ID[k][1] for k in list(info["specs"])[:3]]

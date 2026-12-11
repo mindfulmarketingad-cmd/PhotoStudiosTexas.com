@@ -19,6 +19,12 @@ ROOT = Path(__file__).resolve().parents[1]
 TOOLS_SRC = ROOT / "assets" / "tools"
 BLOG_MIN_STUDIOS = 10
 BLOG_TOP_N = 10
+# City guides that get a "by what you need" section, with the specialties to show, in order.
+# Plano first (Dec 11, 2026): Search Console shows "best local photo studio" and "headshots plano"
+# impressions on its city guide with almost no clicks.
+CITY_GUIDE_NEEDS = {
+    "plano": ["headshots", "portraits", "weddings", "family", "commercial"],
+}
 PRIOR_REVIEWS = 10  # Bayesian prior weight used in the ranking
 WEEKEND = ("Saturday", "Sunday")
 
@@ -226,6 +232,34 @@ class ExtrasMixin:
   </div>
 </article>"""
 
+    def _needs_section(self, city) -> str:
+        wanted = CITY_GUIDE_NEEDS.get(city.slug)
+        if not wanted:
+            return ""
+        spec_pages = self.spec_pages.get(city.slug) or {}
+        rows = []
+        for spec_id in wanted:
+            members = spec_pages.get(spec_id)
+            if not members:
+                continue
+            label, slug, heading = si.SPEC_BY_ID[spec_id][1], si.SPEC_BY_ID[spec_id][2], si.SPEC_BY_ID[spec_id][3]
+            ranked = self.ranked(members)
+            pick = ""
+            if ranked:
+                top = ranked[0]
+                pick = (f' The highest review-weighted score among them belongs to <a href="{esc(top["url_path"])}">{esc(top["name"])}</a>, '
+                        f'{float(top["rating"]):.1f} stars from {comma(int(top["review_count"]))} Google reviews.')
+            noun = "studio has" if len(members) == 1 else "studios have"
+            rows.append(f'<li><strong><a href="{city.path}{slug}/">{esc(heading)} in {esc(city.name)}</a>:</strong> '
+                        f'{comma(len(members))} {esc(city.name)} {noun} evidence for {esc(label.lower())}.{pick}</li>')
+        if not rows:
+            return ""
+        return f"""<section class="section-block" id="by-need">
+    <h2>Best local {esc(city.name)} photo studios by what you need</h2>
+    <p>The ranking above mixes every kind of studio. If you already know the session you want, start from the specialty list instead. A studio appears there only when its name, Google categories, or website names that service.</p>
+    <ul class="plain-list">{"".join(rows)}</ul>
+  </section>"""
+
     def build_blog_post(self, city, others: list) -> None:
         path = self.blog_path(city)
         ranked = self.ranked(city.studios)
@@ -253,6 +287,7 @@ class ExtrasMixin:
         ]
         if common:
             intro.append(f"The most common specialties across {esc(city.name)} listings are {esc(si.join_list(common))}.")
+        needs_html = self._needs_section(city)
         quick = "".join(
             f'<tr><td>{i}</td><td><a href="#rank-{i}">{esc(s["name"])}</a></td><td>{float(s["rating"]):.1f}</td>'
             f'<td>{comma(int(s["review_count"]))}</td><td>{self.rank_score(s):.2f}</td></tr>'
@@ -303,6 +338,7 @@ class ExtrasMixin:
     <div class="table-wrap"><table class="rank-table"><thead><tr><th>#</th><th>Studio</th><th>Rating</th><th>Reviews</th><th>Score</th></tr></thead><tbody>{quick}</tbody></table></div>
   </section>
   {items}
+  {needs_html}
   <section class="section-block" id="method">
     <h2>How we ranked {esc(city.name)} photo studios</h2>
     <p>A plain star average rewards studios with only a handful of reviews. We use a weighted score instead:</p>
@@ -328,6 +364,9 @@ class ExtrasMixin:
 </div>"""
         description = (f"The {n} best photo studios in {city.name}, Texas, ranked by Google rating and review count. "
                        f"Hours, specialties, and addresses for each, from {comma(city.count)} local listings.")
+        if needs_html:
+            description = (f"The {n} best local photo studios in {city.name}, TX, ranked by Google rating and review count, "
+                           f"plus the top-rated pick for headshots, portraits, weddings, and more.")
         article = {
             "@context": "https://schema.org", "@type": "Article",
             "headline": title_text, "description": description,
