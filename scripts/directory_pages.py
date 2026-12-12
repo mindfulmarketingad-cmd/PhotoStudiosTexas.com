@@ -18,6 +18,7 @@ import categories as cat
 import page_copy as copy
 import studio_info as si
 from guides import extra_faq_for, guides_for_page
+import city_notes
 from lead_form import CTA_LABEL, scrub_contact
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -589,6 +590,14 @@ class DirectoryMixin:
                 f"{comma(city.count)} {noun} in {city.name}, Texas, with ratings, reviews, hours, "
                 "specialties, and a booking request. Filter to the studio you need."
             )
+        note = city_notes.city_note(city)
+        note_html = city_notes.city_note_html(
+            city,
+            '<a href="/blog/photo-studio-rental-texas/">How to rent a photo studio in Texas</a> · '
+            '<a href="/categories/photo-studios-for-rent/">Photo studios for rent across Texas</a>',
+        )
+        if note:
+            description = note["description"]
         body = f"""<div class="wrap page-head head-split">
   <div class="head-copy">
     {self.crumbs(crumbs)}
@@ -602,7 +611,7 @@ class DirectoryMixin:
 <div class="wrap">{self.city_blog_callout(city)}{self.guide_callout(city) if copy.is_rich_city(city) else ""}</div>
 {self.specialty_links(city)and '<div class="wrap">' + self.specialty_links(city) + '</div>'}
 {self.city_category_links(city)and '<div class="wrap">' + self.city_category_links(city) + '</div>'}
-<div class="wrap">{rich_html}</div>
+<div class="wrap">{note_html}{rich_html}</div>
 <section class="section" id="studios"><div class="wrap">
   <h2 class="visually-hidden">All {esc(city.name)} photo studios</h2>
   {self.filter_bar(city)}
@@ -624,7 +633,10 @@ class DirectoryMixin:
                                    "caption": image["alt"]},
             "image": image["abs"],
         }
-        title = f"Photo Studios in {city.name}, TX | PhotoStudiosTexas"
+        title = note["title"] if note else f"Photo Studios in {city.name}, TX | PhotoStudiosTexas"
+        if note:
+            page["dateModified"] = note["updated"]
+            self.page_lastmod[city.path] = note["updated"]
         schemas = [self.breadcrumb_schema(crumbs, city.path), page, item_list]
         if faq_pairs:
             schemas.append(copy.faq_schema(faq_pairs))

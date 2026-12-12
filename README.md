@@ -35,6 +35,8 @@ Houston 284, Dallas 152, Austin 123, San Antonio 93, Fort Worth 64, El Paso 45, 
 | `/services/photo-enhancement/` | Photo Enhancement & Upscaling, $49.99 per photo |
 | `/blog/` | Blog hub: ranked city guides |
 | `/blog/best-photo-studios-in-<city>-tx/` | "The 10 Best Photo Studios in <City> Texas" for every city with 10+ studios (34 today). Ranking: `(reviews × rating + 10 × Texas mean) ÷ (reviews + 10)`, open and reviewed studios only. Article, ItemList, FAQPage schema |
+| `/blog/photo-studio-rental-texas/` | Statewide studio rental guide: rental listings by city, published hourly rates, checklist |
+| `/blog/texas-photo-studio-report/` | Texas Photo Studio Report 2026: original statewide figures from the directory data, with methodology and citation |
 | `/tools/` | Free tools hub |
 | `/tools/<tool>/` | Image Background Remover, Image Resizer, Image Compressor, Image Cropper, Image Format Converter. All run in the browser (`assets/tools/`); nothing is uploaded |
 | `/about/` | About and contact |
@@ -143,6 +145,7 @@ scripts/categories.py          strict, word-bounded rules for the six categories
 scripts/generate_category_evidence.py  applies the rules and overrides, writes data/category-evidence.json
 scripts/category_pages.py      /categories/ pages and category links on city, studio, home, sitemap, llms.txt
 scripts/render_category_images.py  Pillow category images (local only)
+scripts/city_notes.py          hand-written "by what you need" notes for a few city hubs (title, description, updated date)
 scripts/build.py
 scripts/check_links.py
 scripts/render_brand.py

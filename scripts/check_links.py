@@ -14,6 +14,7 @@ from urllib.parse import unquote, urldefrag, urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "dist"
 CONFIG = json.loads((ROOT / "config" / "site.json").read_text(encoding="utf-8"))
+AMAZON_TAG = "tag=mindfulmar026-20"
 BASE = CONFIG["canonicalBase"].rstrip("/")
 NOINDEX: set[str] = set()  # noindex pages (404, thanks, claim form): kept out of the sitemap and orphan check
 
@@ -559,6 +560,10 @@ def main() -> int:
             if host_name == "buy.stripe.com" and (path.startswith("/services/") or path in ("/custom-pet-portraits/", "/professional-headshot-generator/", "/claim-listing/")):
                 continue
             if _norm_url(href) in booking_urls:
+                continue
+            # Sitewide camera-gear banner and popup: Amazon search links that
+            # carry the site's Associates tag. Anything else on Amazon still fails.
+            if host_name == "www.amazon.com" and AMAZON_TAG in href:
                 continue
             errors.append(f"{path} links to an external site: {host_name}")
         for key in ('"telephone"', '"sameAs"', '"hasMap"', '"ReserveAction"'):

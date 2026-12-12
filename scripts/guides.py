@@ -7,6 +7,7 @@ the directory at build time. Guides are not a paid ranking.
 from __future__ import annotations
 
 import html
+from collections import Counter
 import re
 
 import categories as cat
@@ -94,6 +95,28 @@ GUIDE_DEFS = [
         "spec_id": None,
         "category_id": None,
         "also_specs": [],
+    },
+    {
+        "slug": "photo-studio-rental-texas",
+        "title": "Photo Studio Rental in Texas: How to Rent a Studio by the Hour",
+        "short": "How to rent a photo studio",
+        "description": "Where Texas photo studios rent space by the hour, the hourly rates studios publish, content creation studios, and the questions to ask before you book a rental.",
+        "kind": "explainer",
+        "spec_id": "rental",
+        "category_id": "rental",
+        "also_specs": ["video", "natural-light"],
+        "published": "2026-12-12",
+    },
+    {
+        "slug": "texas-photo-studio-report",
+        "title": "Texas Photo Studio Report 2026: Prices, Ratings, Hours and Online Booking",
+        "short": "Texas photo studio report 2026",
+        "description": "An original study of every photo studio in this Texas directory: how few publish a price, how ratings and review counts compare, weekend hours, online booking, and city-by-city figures.",
+        "kind": "explainer",
+        "spec_id": None,
+        "category_id": None,
+        "also_specs": [],
+        "published": "2026-12-12",
     },
 ]
 GUIDE_BY_SLUG = {guide["slug"]: guide for guide in GUIDE_DEFS}
@@ -851,6 +874,300 @@ class GuidesMixin:
             raise RuntimeError("how-to guide is missing Houston or Southlake data")
         self._publish(guide, body, faq, image, "Choosing a photo studio in Texas")
 
+    def _guide_studio_rental(self, guide: dict) -> None:
+        self.prepare_directory()
+        rentals = [studio for studio in self.studios if "rental" in self.info[studio["place_id"]]["specs"]]
+        by_city = Counter(studio["city_slug"] for studio in rentals)
+        city_rows = []
+        for slug, count in by_city.most_common():
+            if count < 2:
+                continue
+            city = self.city_by_slug[slug]
+            members = [studio for studio in rentals if studio["city_slug"] == slug]
+            booking = sum(1 for studio in members if http_url(studio.get("booking_link")))
+            page = (
+                f'<a href="{city.path}{si.SPEC_BY_ID["rental"][2]}/">{esc(city.name)} rentals</a>'
+                if "rental" in (self.spec_pages.get(slug) or {}) else f'<a href="{city.path}">{esc(city.name)}</a>'
+            )
+            city_rows.append(f"<tr><td>{page}</td><td>{copy.comma(count)}</td><td>{copy.comma(booking)}</td></tr>")
+        singles = sum(1 for count in by_city.values() if count == 1)
+        video = sum(1 for studio in rentals if "video" in self.info[studio["place_id"]]["specs"])
+        natural = sum(1 for studio in rentals if "natural-light" in self.info[studio["place_id"]]["specs"])
+        selfp = sum(1 for studio in rentals if "self-photo" in self.info[studio["place_id"]]["specs"])
+        booking_all = sum(1 for studio in rentals if http_url(studio.get("booking_link")))
+        hourly = []
+        for studio in self.studios:
+            amount = (self.info[studio["place_id"]].get("prices") or {}).get("hourly")
+            if amount:
+                hourly.append((amount, studio))
+        hourly.sort(key=lambda row: (row[0], row[1]["name"].lower()))
+        def hourly_table(rows: list) -> str:
+            body_rows = "".join(
+                f'<tr><td><a href="{esc(studio["url_path"])}">{esc(studio["name"])}</a></td><td>{esc(studio["city"])}</td><td>${amount:,}/hr</td></tr>'
+                for amount, studio in rows
+            )
+            return (
+                '<div class="table-wrap"><table class="rank-table"><thead><tr><th scope="col">Studio</th>'
+                f'<th scope="col">City</th><th scope="col">Stated hourly rate</th></tr></thead><tbody>{body_rows}</tbody></table></div>'
+            )
+
+        rental_hourly = [row for row in hourly if "rental" in self.info[row[1]["place_id"]]["specs"]]
+        other_hourly = [row for row in hourly if "rental" not in self.info[row[1]["place_id"]]["specs"]]
+        if rental_hourly:
+            low, high = rental_hourly[0][0], rental_hourly[-1][0]
+            hourly_intro = (
+                f"{copy.comma(len(rental_hourly))} of the {copy.comma(len(rentals))} rental studios state an hourly rate in the website text we reviewed, "
+                f"from ${low:,} to ${high:,} an hour. These are the studios' own figures, often a starting rate, and they may have changed. "
+                "We do not average them, because a bare room, a styled set, and a room with lights included are different products."
+            )
+        else:
+            hourly_intro = "None of the rental studios state an hourly rate in the website text we reviewed."
+        hourly_html = hourly_table(rental_hourly) if rental_hourly else ""
+        if other_hourly:
+            hourly_html += (
+                f"<p>{copy.comma(len(other_hourly))} more studios state an hourly rate but show no rental evidence. "
+                "Some of these are a photographer's hourly session rate rather than room time, so read the listing before you compare them.</p>"
+                + hourly_table(other_hourly)
+            )
+        shortlists = []
+        for slug in ("houston", "dallas", "austin", "san-antonio"):
+            if slug not in self.city_by_slug:
+                continue
+            city = self.city_by_slug[slug]
+            members = [studio for studio in rentals if studio["city_slug"] == slug and studio.get("business_status") == "OPERATIONAL"]
+            top = self.ranked(members)[:4]
+            if not top:
+                continue
+            shortlists.append(f"<h3>{esc(city.name)}</h3>" + "".join(self._feature_html(studio, city) for studio in top))
+        houston = by_city.get("houston", 0)
+        dallas = by_city.get("dallas", 0)
+        body = f"""
+  <div class="blog-intro">
+    <p>{copy.comma(len(rentals))} studios in this Texas directory show evidence that they rent their space: the studio's name, Google listing, or own website mentions studio rental, hourly booking, or renting the room. They are spread across {copy.comma(len(by_city))} cities. Houston has the most with {copy.comma(houston)}, then Dallas with {copy.comma(dallas)}.</p>
+    <p>Renting a studio means you book the room, and sometimes the lights and backdrops, for your own shoot. Nobody is hired to photograph you. That suits photographers with their own clients, brands making product or social content, podcasters, and anyone who already has a camera person. This guide covers what a rental includes, the rates studios publish, and what to ask before you pay.</p>
+  </div>
+  <section class="section-block" id="what-you-get">
+    <h2>Rental, session, or self photo studio</h2>
+    <p>Three different products show up in a search for "photo studio rental." A <strong>rental</strong> is time in the room. A <strong>session</strong> is a photographer's time, with the studio as the venue. A <strong>self photo studio</strong> is a set where you take the pictures yourself with a remote. {copy.comma(selfp)} of the rental listings here also show self photo evidence, so read the listing before you book. The difference is explained in <a href="/blog/self-photo-studio-vs-traditional-photo-studio/">self photo studio vs traditional photo studio</a>.</p>
+    <p>{copy.comma(natural)} rental listings also mention natural light, and {copy.comma(video)} show video production evidence. Those are the closest matches for a "content creation studio," a room set up for video, reels, and podcasts as well as stills.</p>
+  </section>
+  <section class="section-block" id="where">
+    <h2>Where Texas studio rentals are</h2>
+    <p>Cities with two or more rental listings. {copy.comma(singles)} more cities have one each, listed on <a href="{self._category_href("rental")}">photo studios for rent in Texas</a>. {copy.comma(booking_all)} of the {copy.comma(len(rentals))} rental listings have an online booking link from Google.</p>
+    <div class="table-wrap"><table class="rank-table">
+      <thead><tr><th scope="col">City</th><th scope="col">Rental listings</th><th scope="col">With online booking</th></tr></thead>
+      <tbody>{"".join(city_rows)}</tbody>
+    </table></div>
+  </section>
+  <section class="section-block" id="rates">
+    <h2>Hourly rates Texas rental studios publish</h2>
+    <p>{hourly_intro}</p>
+    {hourly_html}
+    <p>Most rental studios do not publish a rate where we looked, and many show it only inside their booking calendar. Open the booking link on the listing to see the live price.</p>
+  </section>
+  <section class="section-block" id="ask">
+    <h2>What to ask before you rent</h2>
+    <ul class="plain-list">
+      <li><strong>Minimum booking:</strong> many rooms sell blocks of one or two hours. Ask whether setup and teardown count toward your time.</li>
+      <li><strong>What is included:</strong> lights and modifiers, stands, paper backdrops, a cyclorama (cyc) wall, props, a steamer, a changing area.</li>
+      <li><strong>Paper and paint:</strong> whether seamless paper you use is charged, and whether a painted cyc needs a touch-up fee if shoes go on it.</li>
+      <li><strong>People and gear:</strong> the largest crew or group allowed, and whether video, smoke, or water effects are allowed.</li>
+      <li><strong>Light and sound:</strong> for natural light, which way the windows face and the best hours. For video and podcasts, how quiet the room is.</li>
+      <li><strong>Overtime and cancellation:</strong> the rate if you run long and the window for moving a booking.</li>
+      <li><strong>Insurance and deposit:</strong> some studios ask commercial clients for a certificate of insurance or hold a damage deposit.</li>
+      <li><strong>Parking and load-in:</strong> where the car goes and how far it is to carry gear.</li>
+    </ul>
+    <p>None of these answers are fields in the listing data, so studio pages do not guess them.</p>
+  </section>
+  <section class="section-block" id="shortlist">
+    <h2>Rental studios with the strongest reviews</h2>
+    <p>Operational studios with rental evidence in the four largest cities, sorted by the same review-weighted score used in the city guides. No studio paid for a place here.</p>
+    {"".join(shortlists)}
+  </section>
+  <p><a href="{self._category_href("rental")}">All photo studios for rent in Texas</a> · <a href="/blog/how-to-choose-a-photo-studio-near-you/">How to choose a photo studio</a> · <a href="/blog/texas-photo-studio-report/">Texas photo studio report 2026</a></p>
+"""
+        faq = [
+            (
+                "How do I rent a photo studio?",
+                "Find a studio whose listing or website says it rents its space, open its booking link or send a request, and pick a block of hours. "
+                "Before you pay, confirm the minimum booking, what equipment is included, and whether setup time counts.",
+            ),
+            (
+                "How much does it cost to rent a photo studio in Texas?",
+                (f"{copy.comma(len(rental_hourly))} rental studios in this directory state an hourly rate on their own websites, from ${rental_hourly[0][0]:,} to ${rental_hourly[-1][0]:,} an hour. "
+                 "Most do not publish a rate, and the published figures are often starting prices. This site does not calculate an average.")
+                if rental_hourly else "Most studios do not publish a rate on their websites. Open the booking link to see the live price.",
+            ),
+            (
+                "Where can I rent a content creation studio?",
+                f"{copy.comma(video)} rental listings in this directory also show video production evidence, and {copy.comma(natural)} mention natural light. "
+                "The city rental pages linked above list them with hours and booking links.",
+            ),
+            (
+                "Is a studio rental the same as a photo session?",
+                "No. A rental is time in the room. A session includes a photographer. Some studios offer both, so ask which one you are booking.",
+            ),
+        ]
+        image = {**self.category_image(cat.CAT_BY_ID["rental"][1]), "alt": "Photo studios for rent in Texas"}
+        self._publish(guide, body, faq, image, "Renting a photo studio in Texas")
+
+    def _guide_state_report(self, guide: dict) -> None:
+        self.prepare_directory()
+        self.prepare_categories()
+        studios = self.studios
+        total = len(studios)
+
+        def pct(part: int, whole: int) -> int:
+            return round(100 * part / whole) if whole else 0
+
+        def one_in(part: int, whole: int) -> int:
+            return int(whole // part) if part else 0
+
+        rated = [studio for studio in studios if studio.get("rating") is not None and studio.get("review_count")]
+        review_total = sum(int(studio["review_count"]) for studio in rated)
+        weighted = sum(float(studio["rating"]) * int(studio["review_count"]) for studio in rated) / review_total if review_total else 0
+        ratings = sorted(float(studio["rating"]) for studio in rated)
+        counts = sorted(int(studio["review_count"]) for studio in rated)
+        median_rating = ratings[len(ratings) // 2] if ratings else 0
+        median_reviews = counts[len(counts) // 2] if counts else 0
+        perfect = sum(1 for value in ratings if value >= 5.0)
+        thin = sum(1 for value in counts if value < 10)
+        websites = sum(1 for studio in studios if studio.get("website"))
+        priced = [studio for studio in studios if self.info[studio["place_id"]].get("prices")]
+        session_n = sum(1 for studio in priced if "session" in self.info[studio["place_id"]]["prices"])
+        hourly_n = sum(1 for studio in priced if "hourly" in self.info[studio["place_id"]]["prices"])
+        booking = sum(1 for studio in studios if http_url(studio.get("booking_link")))
+        with_hours = [studio for studio in studios if self.info[studio["place_id"]]["hours_attr"]]
+        weekend = sum(1 for studio in with_hours if copy.hours_flags(self.info[studio["place_id"]]["week"])["weekend"])
+        evening = sum(1 for studio in with_hours if copy.hours_flags(self.info[studio["place_id"]]["week"])["evening"])
+        temporary = sum(1 for studio in studios if studio.get("business_status") == "CLOSED_TEMPORARILY")
+        attrs = Counter(value for studio in studios for values in (studio.get("about") or {}).values() for value in values)
+        women = attrs.get("Identifies as women-owned", 0)
+        owner_bits = [
+            (attrs.get("Identifies as Latino-owned", 0), "Latino-owned"),
+            (attrs.get("Identifies as Black-owned", 0), "Black-owned"),
+            (attrs.get("Identifies as veteran-owned", 0), "veteran-owned"),
+        ]
+        owner_list = copy.join_list(f"{label} ({copy.comma(n)})" for n, label in owner_bits if n)
+        owner_text = f"Smaller numbers identify as {owner_list}." if owner_list else ""
+        spec_counts = Counter(spec for studio in studios for spec in self.info[studio["place_id"]]["specs"])
+        spec_rows = []
+        for spec_id, count in spec_counts.most_common(12):
+            label = copy._cap(copy.focus_phrase(spec_id))
+            if spec_id in cat.CAT_BY_ID:
+                label_html = f'<a href="{self._category_href(spec_id)}">{esc(label)}</a>'
+            else:
+                label_html = esc(label)
+            spec_rows.append(f"<tr><td>{label_html}</td><td>{copy.comma(count)}</td><td>{pct(count, total)}%</td></tr>")
+        most_reviewed = sorted(rated, key=lambda studio: (-int(studio["review_count"]), studio["name"].lower()))[:5]
+        most_html = "".join(
+            f'<li><a href="{esc(studio["url_path"])}">{esc(studio["name"])}</a>, {esc(studio["city"])}: '
+            f'{copy.comma(int(studio["review_count"]))} reviews, {float(studio["rating"]):.1f} stars</li>'
+            for studio in most_reviewed
+        )
+        city_rows = []
+        for city in sorted(self.cities, key=lambda c: (-c.count, c.name))[:15]:
+            members = city.studios
+            c_rated = [studio for studio in members if studio.get("rating") is not None and studio.get("review_count")]
+            c_reviews = sum(int(studio["review_count"]) for studio in c_rated)
+            c_avg = sum(float(studio["rating"]) * int(studio["review_count"]) for studio in c_rated) / c_reviews if c_reviews else 0
+            c_hours = [studio for studio in members if self.info[studio["place_id"]]["hours_attr"]]
+            c_weekend = sum(1 for studio in c_hours if copy.hours_flags(self.info[studio["place_id"]]["week"])["weekend"])
+            c_booking = sum(1 for studio in members if http_url(studio.get("booking_link")))
+            c_priced = sum(1 for studio in members if self.info[studio["place_id"]].get("prices"))
+            city_rows.append(
+                f'<tr><td><a href="{city.path}">{esc(city.name)}</a></td><td>{copy.comma(city.count)}</td>'
+                f'<td>{c_avg:.2f}</td><td>{pct(c_booking, city.count)}%</td><td>{pct(c_weekend, len(c_hours))}%</td>'
+                f'<td>{copy.comma(c_priced)}</td></tr>'
+            )
+        path = self.guide_path(guide)
+        published = guide_published(guide)
+        citation = (
+            f"PhotoStudiosTexas.com, \"{guide['title']},\" {fmt_day(published)}, {self.abs_url(path)}"
+        )
+        price_ratio = one_in(len(priced), total)
+        findings = [
+            f"<li><strong>Prices are rare.</strong> {copy.comma(len(priced))} of {copy.comma(total)} studios ({pct(len(priced), total)}%) state a session or hourly price in the website text we reviewed, about 1 in {price_ratio}. Even among the {copy.comma(websites)} studios with a website, it is {pct(len(priced), websites)}%.</li>",
+            f"<li><strong>Stars are bunched at the top.</strong> {copy.comma(perfect)} of {copy.comma(len(rated))} rated studios ({pct(perfect, len(rated))}%) show a perfect 5.0, and the median studio has {copy.comma(median_reviews)} Google reviews. {copy.comma(thin)} rated studios ({pct(thin, len(rated))}%) have fewer than 10.</li>",
+            f"<li><strong>Online booking is the exception.</strong> {copy.comma(booking)} studios ({pct(booking, total)}%) have an online booking link on their Google listing.</li>",
+            f"<li><strong>Weekends are normal.</strong> {copy.comma(weekend)} of the {copy.comma(len(with_hours))} studios with published hours ({pct(weekend, len(with_hours))}%) list Saturday or Sunday, and {copy.comma(evening)} ({pct(evening, len(with_hours))}%) list a weekday close at 6 PM or later.</li>",
+            f"<li><strong>Portraits lead.</strong> {copy.comma(spec_counts.get('portraits', 0))} studios show portrait evidence, followed by family ({copy.comma(spec_counts.get('family', 0))}) and headshots ({copy.comma(spec_counts.get('headshots', 0))}).</li>",
+        ]
+        body = f"""
+  <div class="blog-intro">
+    <p>This report counts what {copy.comma(total)} Texas photo studios in this directory publish about themselves: prices, ratings, hours, booking, and the sessions they offer. They are in {copy.comma(len(self.cities))} cities. Every figure below is calculated from the directory's own data, which comes from public Google Maps listings and the studios' own websites. Nothing is estimated or filled in.</p>
+  </div>
+  <section class="section-block" id="key-findings">
+    <h2>Key findings</h2>
+    <ul class="plain-list">{"".join(findings)}</ul>
+  </section>
+  <section class="section-block" id="prices">
+    <h2>Fewer than 1 in {price_ratio} studios publish a price</h2>
+    <p>We read each studio's homepage and up to ten service pages, such as pricing, packages, and booking pages, and kept a price only when the studio clearly states a session or hourly rate in its own words. Wedding packages and prices for other products were left out. {copy.comma(session_n)} studios state a session rate and {copy.comma(hourly_n)} state an hourly rate.</p>
+    <p>That leaves {copy.comma(total - len(priced))} studios where a customer cannot see a price without contacting them or opening a booking calendar. For a shopper, the practical step is to ask for the rate and what it includes in the first message. For a studio, a clear starting price is one of the few details that sets a listing apart. Published hourly rates are listed in <a href="/blog/photo-studio-rental-texas/">how to rent a photo studio in Texas</a>.</p>
+  </section>
+  <section class="section-block" id="ratings">
+    <h2>Ratings: why the star average says little</h2>
+    <p>{copy.comma(len(rated))} studios have a Google rating with reviews, {copy.comma(review_total)} reviews in total. The review-weighted average is {weighted:.2f} stars and the median rating is {median_rating:.1f}. When most studios sit between 4.8 and 5.0, the number of reviews tells you more than the stars. That is why this directory's city guides sort by a review-weighted score that pulls small samples toward the Texas average.</p>
+    <p>The most-reviewed studios in the directory:</p>
+    <ul class="plain-list">{most_html}</ul>
+  </section>
+  <section class="section-block" id="hours-booking">
+    <h2>Hours and booking</h2>
+    <p>{copy.comma(len(with_hours))} studios publish a weekly schedule on Google. Of those, {copy.comma(weekend)} list a weekend day and {copy.comma(evening)} list a weekday close at 6 PM or later. {copy.comma(booking)} studios link a scheduling page from their Google listing. {copy.comma(temporary)} listings ({pct(temporary, total)}%) are marked temporarily closed on Google and stay in the directory with a label.</p>
+  </section>
+  <section class="section-block" id="specialties">
+    <h2>What Texas studios offer</h2>
+    <p>A studio counts for a specialty only when its name, Google categories, or website mentions it. A studio can count in several.</p>
+    <div class="table-wrap"><table class="rank-table">
+      <thead><tr><th scope="col">Specialty</th><th scope="col">Studios</th><th scope="col">Share of all studios</th></tr></thead>
+      <tbody>{"".join(spec_rows)}</tbody>
+    </table></div>
+  </section>
+  <section class="section-block" id="owners">
+    <h2>Ownership labels</h2>
+    <p>{copy.comma(women)} studios ({pct(women, total)}%) identify as women-owned on their Google listing. {owner_text} These are labels the business chose on Google, not something this site verified.</p>
+  </section>
+  <section class="section-block" id="cities">
+    <h2>The 15 largest cities compared</h2>
+    <p>Average is review-weighted. Weekend share counts only studios with published hours. The last column counts studios that state a price on their own website.</p>
+    <div class="table-wrap"><table class="rank-table">
+      <thead><tr><th scope="col">City</th><th scope="col">Studios</th><th scope="col">Avg rating</th><th scope="col">Online booking</th><th scope="col">Open weekends</th><th scope="col">Publish a price</th></tr></thead>
+      <tbody>{"".join(city_rows)}</tbody>
+    </table></div>
+  </section>
+  <section class="section-block" id="method">
+    <h2>Methodology and sources</h2>
+    <p>Listings come from a Google Maps export of photography studios in Texas, loaded into this directory in November 2026 and cleaned before publishing: rows outside Texas and permanently closed businesses were dropped, and duplicates removed. Specialties and prices come from the studios' own websites, read when the directory was built that month. Ratings and review counts are as Google showed them at collection. Percentages are rounded to the nearest whole number. This is a directory of studios, not a census of every photographer in Texas.</p>
+    <h3>Cite this report</h3>
+    <p>You are welcome to quote these figures with a link to this page. Suggested citation: {esc(citation)}</p>
+  </section>
+  <p><a href="/blog/how-to-choose-a-photo-studio-near-you/">How to choose a photo studio</a> · <a href="/categories/">Browse by category</a> · <a href="/cities/">All cities</a></p>
+"""
+        faq = [
+            (
+                "How many photo studios are there in Texas?",
+                f"This directory lists {copy.comma(total)} photo studios in {copy.comma(len(self.cities))} Texas cities, from a Google Maps export loaded in November 2026. It is a directory, not a full count of every photographer.",
+            ),
+            (
+                "How many Texas photo studios publish their prices?",
+                f"{copy.comma(len(priced))} of {copy.comma(total)}, or {pct(len(priced), total)}%, state a session or hourly price in the website text we reviewed.",
+            ),
+            (
+                "What is the average rating of a Texas photo studio?",
+                f"The review-weighted average across {copy.comma(review_total)} Google reviews is {weighted:.2f} stars. {pct(perfect, len(rated))}% of rated studios show a perfect 5.0, so the review count is the more useful number.",
+            ),
+            (
+                "Can I use these numbers in an article?",
+                "Yes. Please link to this page as the source. The methodology section explains how each figure was counted.",
+            ),
+        ]
+        image = {
+            "src": "/og-image.png", "abs": self.abs_url("/og-image.png"), "width": 1200, "height": 630,
+            "alt": "Texas photo studio report from PhotoStudiosTexas.com",
+        }
+        self._publish(guide, body, faq, image, "Texas photo studio data: prices, ratings, hours and booking")
+
     def build_guides(self) -> None:
         self.prepare_directory()
         self.prepare_categories()
@@ -863,6 +1180,8 @@ class GuidesMixin:
             "houston-boudoir-studios": self._guide_houston_boudoir,
             "self-photo-studio-vs-traditional-photo-studio": self._guide_self_vs_traditional,
             "how-to-choose-a-photo-studio-near-you": self._guide_how_to_choose,
+            "photo-studio-rental-texas": self._guide_studio_rental,
+            "texas-photo-studio-report": self._guide_state_report,
         }
         for guide in GUIDE_DEFS:
             builders[guide["slug"]](guide)
@@ -915,6 +1234,8 @@ class GuidesMixin:
                 alt = f'{guide["short"]} — {self.city_by_slug[guide["city_slug"]].name}, Texas'
             elif guide.get("category_id") == "self-photo":
                 image = self.category_image("self-photo-studios")["src"]
+            elif guide.get("category_id") == "rental":
+                image = self.category_image(cat.CAT_BY_ID["rental"][1])["src"]
             cards.append(
                 f'<a class="studio-card blog-card" href="{self.guide_path(guide)}">'
                 f'<div class="photo"><img src="{esc(image)}" alt="{esc(alt)}" width="1200" height="630" loading="lazy" decoding="async"></div>'

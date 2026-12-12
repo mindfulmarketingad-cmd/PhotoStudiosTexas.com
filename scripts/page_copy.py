@@ -15,7 +15,7 @@ import studio_info as si
 from lead_form import scrub_contact
 
 # Cities that draw search traffic even with fewer than 10 listings.
-EXTRA_CITY_SLUGS = {"southlake", "denton", "carrollton"}
+EXTRA_CITY_SLUGS = {"southlake", "denton", "carrollton", "montgomery"}
 RICH_MIN = 10
 
 _JUNK = re.compile(

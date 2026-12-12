@@ -86,6 +86,104 @@
         }
       ],
       "nearby_note": "Distances are straight-line from the studio's map pin. Restaurant hours change, so check before you go."
+    },
+    "ChIJ8XRh_Kc3R4YRRjYf5xUuHMg": {
+      "checked": "2026-12-12",
+      "title": "Cady The Woodlands (Spring, TX) | Senior Portrait Studio, Hours and Reviews",
+      "lede": "Cady's Woodlands studio is one of Cady's senior portrait studios, on Six Pines Drive in Spring near Research Forest Drive and The Woodlands Mall. Cady's website lists it as the Woodlands studio and says it is booking 2027 senior portraits.",
+      "sources": [
+        {
+          "label": "Cady Woodlands location page (home.cady.com)",
+          "url": "https://home.cady.com/locations/woodlands/"
+        },
+        {
+          "label": "Cady help center article on Woodlands destination scenes (cadystudios.zendesk.com, updated November 8, 2023)",
+          "url": "https://cadystudios.zendesk.com/hc/en-us/articles/20742419411981-Woodlands-Destination-Scenes"
+        },
+        {
+          "label": "Cady senior session prep page (home.cady.com)",
+          "url": "https://home.cady.com/senior-session-prep/"
+        },
+        {
+          "label": "Nearby restaurants and coffee from a Google Places lookup",
+          "url": ""
+        }
+      ],
+      "facts": [
+        [
+          "Name on Cady's site",
+          "Woodlands. The street address is in Spring, TX 77380, which is why this directory files it under Spring."
+        ],
+        [
+          "Sessions",
+          "Senior portraits with a Cady photographer. The location page describes indoor 3D scenes and outdoor locations."
+        ],
+        [
+          "Outdoor and destination scenes",
+          "Cady's help center lists an outdoor scene on the studio grounds, plus city, rustic, and lake scenes at The Woodlands Mall, about 1.3 miles from the studio. It says all Elite sessions include the destination scenes and the lake scene is included with the Elite Unlimited session only."
+        ],
+        [
+          "Hours (studio website)",
+          "Tuesday to Sunday, 9 AM to 8 PM. Closed Monday. The Google listing also shows Thursday as closed, so confirm before a Thursday visit."
+        ],
+        [
+          "Holiday closures",
+          "The location page lists closures on September 1, November 27, December 24, December 25, December 31, and January 1."
+        ],
+        [
+          "Booking",
+          "The location page's Book Now button goes to Cady's own online booking site. You can also send a request through the form on this page."
+        ],
+        [
+          "Check-in",
+          "Guests check in with an Experience Ambassador at the front desk."
+        ],
+        [
+          "Hair and makeup",
+          "Cady's prep page says studio stylists are available with select sessions, from dry hair styling to makeup."
+        ],
+        [
+          "Guests",
+          "Cady's prep page welcomes parents, guardians, siblings, friends, and pets."
+        ],
+        [
+          "Parking",
+          "Parking is available in front of the studio, according to the location page. The Google listing also notes a wheelchair accessible entrance and parking lot."
+        ]
+      ],
+      "not_published": [
+        "session prices or package costs",
+        "studio square footage",
+        "lighting and camera equipment",
+        "a cyclorama wall"
+      ],
+      "nearby_food": [
+        {
+          "name": "Goode Company Kitchen & Cantina",
+          "note": "about 0.2 miles"
+        },
+        {
+          "name": "Fielding's Wood Grill",
+          "note": "about 0.3 miles, on Research Forest Drive"
+        },
+        {
+          "name": "Curry and Grill - The Woodlands",
+          "note": "about 0.4 miles"
+        },
+        {
+          "name": "Bluestone Lane The Woodlands Cafe",
+          "note": "coffee, about 0.6 miles, on Lake Woodlands Drive"
+        },
+        {
+          "name": "Sweet Paris Creperie & Cafe",
+          "note": "about 0.6 miles, on Six Pines Drive"
+        },
+        {
+          "name": "LOCAL Public Eatery - The Woodlands",
+          "note": "about 0.6 miles, on Six Pines Drive"
+        }
+      ],
+      "nearby_note": "Distances are straight-line from the studio's map pin. Restaurant hours change, so check before you go."
     }
   }
 }
