@@ -37,6 +37,8 @@ Houston 284, Dallas 152, Austin 123, San Antonio 93, Fort Worth 64, El Paso 45, 
 | `/blog/best-photo-studios-in-<city>-tx/` | "The 10 Best Photo Studios in <City> Texas" for every city with 10+ studios (34 today). Ranking: `(reviews × rating + 10 × Texas mean) ÷ (reviews + 10)`, open and reviewed studios only. Article, ItemList, FAQPage schema |
 | `/blog/photo-studio-rental-texas/` | Statewide studio rental guide: rental listings by city, published hourly rates, checklist |
 | `/blog/texas-photo-studio-report/` | Texas Photo Studio Report 2026: original statewide figures from the directory data, with methodology and citation |
+| `/blog/dallas-fort-worth-boudoir-studios/` | Dallas-Fort Worth boudoir guide: DFW studios with boudoir evidence by city and review-weighted score (city list in `DFW_CITY_SLUGS`) |
+| `/blog/highest-rated-photo-studio-in-each-texas-city/` | Ranking: top review-weighted studio (10+ reviews) in the 30 cities with the most listings, with methodology and citation |
 | `/tools/` | Free tools hub |
 | `/tools/<tool>/` | Image Background Remover, Image Resizer, Image Compressor, Image Cropper, Image Format Converter. All run in the browser (`assets/tools/`); nothing is uploaded |
 | `/about/` | About and contact |

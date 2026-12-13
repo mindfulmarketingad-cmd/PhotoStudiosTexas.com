@@ -372,7 +372,7 @@ class ExtrasMixin:
             "headline": title_text, "description": description,
             "image": [image["abs"]], "datePublished": date_iso, "dateModified": date_iso,
             "author": {"@type": "Organization", "name": "PhotoStudiosTexas.com", "url": self.abs_url("/")},
-            "publisher": {"@type": "Organization", "name": "PhotoStudiosTexas.com",
+            "publisher": {"@type": "Organization", "@id": self.abs_url("/") + "#organization", "name": "PhotoStudiosTexas.com",
                           "logo": {"@type": "ImageObject", "url": self.abs_url("/icon-512.png")}},
             "mainEntityOfPage": self.abs_url(path),
             "about": {"@type": "City", "name": f"{city.name}, Texas"},

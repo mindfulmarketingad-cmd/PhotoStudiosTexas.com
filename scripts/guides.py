@@ -118,6 +118,30 @@ GUIDE_DEFS = [
         "also_specs": [],
         "published": "2026-12-12",
     },
+    {
+        "slug": "dallas-fort-worth-boudoir-studios",
+        "title": "Dallas-Fort Worth Boudoir Studios: How to Choose One and What to Ask",
+        "short": "Dallas-Fort Worth boudoir guide",
+        "description": "Boudoir studios across Dallas, Fort Worth, and the suburbs, compared by review count, hours, and online booking, plus the questions to ask before a private session.",
+        "kind": "specialty",
+        "city_slug": "dallas",
+        "city_slugs": ["argyle", "bedford", "celina", "dallas", "euless", "forney", "fort-worth", "frisco",
+                       "lewisville", "mansfield", "mckinney", "mesquite", "weatherford"],
+        "spec_id": "boudoir",
+        "category_id": "boudoir",
+        "published": "2026-12-13",
+    },
+    {
+        "slug": "highest-rated-photo-studio-in-each-texas-city",
+        "title": "The Highest-Rated Photo Studio in 30 Texas Cities, Ranked by Reviews (2026)",
+        "short": "Top-rated studio in 30 Texas cities",
+        "description": "The best-reviewed photo studio in each of the 30 Texas cities with the most studios in this directory, using a review-weighted score that does not let a few five-star reviews win.",
+        "kind": "explainer",
+        "spec_id": None,
+        "category_id": None,
+        "also_specs": [],
+        "published": "2026-12-13",
+    },
 ]
 GUIDE_BY_SLUG = {guide["slug"]: guide for guide in GUIDE_DEFS}
 CROSS_LINK_CITIES = {
@@ -125,6 +149,15 @@ CROSS_LINK_CITIES = {
     "boudoir": {"houston"},
 }
 PUBLISHED = "2026-12-01"
+PRIOR_REVIEWS = 10  # same prior as extra_pages.rank_score
+DFW_CITY_SLUGS = frozenset(GUIDE_BY_SLUG["dallas-fort-worth-boudoir-studios"]["city_slugs"]) | frozenset(
+    "arlington plano irving garland mckinney grand-prairie denton mesquite carrollton richardson allen flower-mound "
+    "north-richland-hills rowlett desoto grapevine cedar-hill keller wylie haltom-city coppell rockwall hurst burleson "
+    "the-colony southlake little-elm colleyville farmers-branch addison prosper glenn-heights duncanville lancaster "
+    "midlothian waxahachie crowley saginaw trophy-club roanoke azle benbrook white-settlement sachse murphy anna "
+    "princeton highland-village corinth aubrey krum sanger keene cleburne granbury watauga richland-hills "
+    "dalworthington-gardens willow-park joshua alvarado godley ennis ferris oak-point cross-roads krugerville decatur".split()
+)
 
 
 def guide_published(guide: dict) -> str:
@@ -155,11 +188,12 @@ def http_url(value):
 def guides_for_page(city_slug: str | None, spec_id: str | None) -> list[dict]:
     chosen: list[dict] = []
     for guide in GUIDE_DEFS:
+        in_city = guide.get("city_slug") == city_slug or city_slug in (guide.get("city_slugs") or [])
         if spec_id is None:
-            if guide.get("city_slug") == city_slug or guide["kind"] == "explainer":
+            if in_city or guide["kind"] == "explainer":
                 chosen.append(guide)
             continue
-        exact = guide.get("city_slug") == city_slug and guide.get("spec_id") == spec_id
+        exact = in_city and guide.get("spec_id") == spec_id
         same_spec = (
             guide.get("kind") == "specialty"
             and guide.get("spec_id") == spec_id
@@ -172,7 +206,8 @@ def guides_for_page(city_slug: str | None, spec_id: str | None) -> list[dict]:
             chosen.append(guide)
 
     def rank(guide: dict) -> tuple:
-        exact = guide.get("city_slug") == city_slug and guide.get("spec_id") == spec_id
+        in_city = guide.get("city_slug") == city_slug or city_slug in (guide.get("city_slugs") or [])
+        exact = in_city and guide.get("spec_id") == spec_id
         return (0 if exact else 1 if guide["kind"] == "specialty" else 2, GUIDE_DEFS.index(guide))
 
     seen: set[str] = set()
@@ -210,7 +245,7 @@ def extra_faq_for(spec_id: str | None) -> list[tuple[str, str]]:
                 "Also ask who else can see the gallery. This directory does not publish those policies, because they are not in the listing data.",
             ),
             (
-                "Do Houston boudoir pages include prices?",
+                "Do boudoir pages include prices?",
                 "Only when a studio states a rate on its own website. Most do not, and this site does not guess a typical price.",
             ),
         ]
@@ -334,7 +369,7 @@ class GuidesMixin:
             "headline": guide["title"], "description": guide["description"],
             "image": [image["abs"]], "datePublished": published, "dateModified": updated,
             "author": {"@type": "Organization", "name": "PhotoStudiosTexas.com", "url": self.abs_url("/")},
-            "publisher": {"@type": "Organization", "name": "PhotoStudiosTexas.com",
+            "publisher": {"@type": "Organization", "@id": self.abs_url("/") + "#organization", "name": "PhotoStudiosTexas.com",
                           "logo": {"@type": "ImageObject", "url": self.abs_url("/icon-512.png")}},
             "mainEntityOfPage": self.abs_url(path),
             "about": about,
@@ -1168,6 +1203,216 @@ class GuidesMixin:
         }
         self._publish(guide, body, faq, image, "Texas photo studio data: prices, ratings, hours and booking")
 
+    # ------------------------------------------------------------ Dec 13 guides
+    def _dfw_cities(self) -> list:
+        guide = GUIDE_BY_SLUG["dallas-fort-worth-boudoir-studios"]
+        return [city for city in self.cities if city.slug in DFW_CITY_SLUGS] if guide else []
+
+    def _guide_dfw_boudoir(self, guide: dict) -> None:
+        from types import SimpleNamespace
+        self.prepare_directory()
+        cities = self._dfw_cities()
+        all_studios = [studio for city in cities for studio in city.studios]
+        members = [studio for studio in all_studios if "boudoir" in self.info[studio["place_id"]]["specs"]]
+        metro = SimpleNamespace(name="Dallas-Fort Worth", slug="dallas-fort-worth", path="/tx/",
+                                studios=all_studios, count=len(all_studios))
+        profile = self.group_profile(metro, members, "boudoir")
+        by_city: dict = {}
+        for studio in members:
+            by_city.setdefault(studio["city_slug"], []).append(studio)
+        city_names = {city.slug: city.name for city in cities}
+        member_cities = sorted(by_city, key=lambda slug: (-len(by_city[slug]), city_names[slug]))
+        core = sum(len(by_city.get(slug, [])) for slug in ("dallas", "fort-worth"))
+        suburbs = len(members) - core
+        name_hits = sum(1 for studio in members if "boudoir" in studio["name"].lower())
+        spec_pages = {slug: self.spec_pages.get(slug) or {} for slug in member_cities}
+        boudoir_seg = si.SPEC_BY_ID["boudoir"][2]
+
+        def city_link(slug: str) -> str:
+            if "boudoir" in spec_pages.get(slug, {}):
+                return f'<a href="/tx/{slug}/{boudoir_seg}/">{esc(city_names[slug])}</a>'
+            return f'<a href="/tx/{slug}/">{esc(city_names[slug])}</a>'
+
+        city_items = "".join(
+            f"<li>{city_link(slug)}: {copy.studio_noun(len(by_city[slug]), 'studio', 'studios')}</li>"
+            for slug in member_cities
+        )
+        ranked = self.ranked(members)
+        rows = []
+        for studio in ranked:
+            booking = "Yes" if http_url(studio.get("booking_link")) else "No"
+            rows.append(
+                f'<tr><td><a href="{esc(studio["url_path"])}">{esc(studio["name"])}</a></td>'
+                f'<td>{esc(city_names[studio["city_slug"]])}</td>'
+                f'<td>{float(studio["rating"]):.1f}</td><td>{copy.comma(int(studio["review_count"]))}</td>'
+                f'<td>{booking}</td></tr>'
+            )
+        unrated = len(members) - len(ranked)
+        unrated_note = (
+            f" {copy.studio_noun(unrated, 'studio has', 'studios have')} no Google reviews yet and {'is' if unrated == 1 else 'are'} left out of the table."
+            if unrated else ""
+        )
+        list_cities = copy.join_list([esc(city.name) for city in sorted(cities, key=lambda c: c.name)])
+        body = f"""
+  <div class="blog-intro">
+    <p>{copy.comma(len(members))} photo studios in the Dallas-Fort Worth area have evidence for boudoir in their business name, their Google categories, or their own website. {copy.comma(core)} are in Dallas or Fort Worth and {copy.comma(suburbs)} are in the suburbs, from Celina and McKinney in the north to Mansfield in the south and Weatherford in the west. Only {copy.comma(name_hits)} put the word boudoir in the business name, so many DFW boudoir photographers also shoot portraits, maternity, or weddings under a general studio name.</p>
+    <p>A studio missing from this list may still offer boudoir. We did not find it named in the public listing or website. This guide is a filter and a set of questions, not a review of anyone's work. The Houston list is in the <a href="/blog/houston-boudoir-studios/">Houston boudoir guide</a>.</p>
+  </div>
+  <section class="section-block" id="by-city">
+    <h2>Where DFW boudoir studios are</h2>
+    <p>With studios spread across {copy.comma(len(member_cities))} cities, a search for a boudoir studio near you in DFW often turns up someone in the next suburb over. Drive time matters more than the city name on the listing.</p>
+    <ul class="plain-list">{city_items}</ul>
+  </section>
+  <section class="section-block" id="ask">
+    <h2>What to ask before you book</h2>
+    <ul class="plain-list">
+      <li><strong>Who is in the room:</strong> the photographer only, or also a stylist or assistant, and whether a friend can stay for the whole session.</li>
+      <li><strong>Where the session happens:</strong> a dedicated studio, a home studio, or a rented space.</li>
+      <li><strong>Wardrobe:</strong> what the studio has on hand and what you should bring.</li>
+      <li><strong>Hair and makeup:</strong> whether it is included, optional, or not offered.</li>
+      <li><strong>The gallery:</strong> how proofs are delivered, who can open them, how long the gallery stays online, and whether any image can be used for the studio's marketing.</li>
+      <li><strong>What you are paying for:</strong> the session fee, the images included, and whether albums or prints are sold separately.</li>
+    </ul>
+    <p>None of those answers are fields in the listing data, so the studio pages here do not guess them.</p>
+  </section>
+  <section class="section-block" id="numbers">
+    <h2>What the DFW listings show</h2>
+    <p>{_review_sentence(profile)} A perfect rating from five reviews tells you less than a 4.8 from 80, which is why the table below sorts by a review-weighted score.</p>
+    <p>{_hours_sentence(profile)} {_booking_sentence(profile)}</p>
+    {_price_paragraph(profile)}
+  </section>
+  <section class="section-block" id="shortlist">
+    <h2>Dallas-Fort Worth boudoir studios by review-weighted score</h2>
+    <p>Operational studios with Google reviews, highest score first.{unrated_note} This is a sorting aid, not a paid ranking.</p>
+    <div class="table-wrap"><table class="rank-table">
+      <thead><tr><th scope="col">Studio</th><th scope="col">City</th><th scope="col">Rating</th><th scope="col">Reviews</th><th scope="col">Online booking</th></tr></thead>
+      <tbody>{"".join(rows)}</tbody>
+    </table></div>
+    <p class="muted">The area in this guide covers these directory cities: {list_cities}.</p>
+  </section>
+  <p><a href="/tx/dallas/{boudoir_seg}/">Dallas boudoir listings</a> · <a href="/tx/fort-worth/{boudoir_seg}/">Fort Worth boudoir listings</a> · <a href="{self._category_href("boudoir")}">Boudoir studios across Texas</a> · <a href="/blog/how-to-choose-a-photo-studio-near-you/">How to choose a photo studio</a></p>
+"""
+        faq = [
+            (
+                "How many boudoir studios are there in Dallas-Fort Worth?",
+                f"This directory has {copy.comma(len(members))} studios in the Dallas-Fort Worth area with boudoir evidence on their listing or website: "
+                f"{copy.comma(core)} in Dallas and Fort Worth and {copy.comma(suburbs)} in the suburbs.",
+            ),
+            (
+                "How do I find a boudoir studio near me in DFW?",
+                "Start with the city list in this guide, then compare review counts, hours, and online booking in the table. "
+                "Because the studios are spread across the suburbs, check the drive time from home before you book.",
+            ),
+            (
+                "Do DFW boudoir studios list prices?",
+                "Only when a studio states a rate on its own website. Most do not, and this guide does not estimate a typical price.",
+            ),
+            (
+                "Can I bring a friend to a boudoir session?",
+                "Ask the studio. Guest policies are not part of the listing data, and some sessions are private by design.",
+            ),
+        ]
+        image = {**self.category_image(cat.CAT_BY_ID["boudoir"][1]), "alt": "Dallas-Fort Worth boudoir studios guide"}
+        image.setdefault("width", 1200)
+        image.setdefault("height", 630)
+        self._publish(guide, body, faq, image, "Boudoir studios in the Dallas-Fort Worth area")
+
+    def _guide_top_by_city(self, guide: dict) -> None:
+        self.prepare_directory()
+        min_reviews = 10
+        cities = sorted(self.cities, key=lambda c: (-c.count, c.name))[:30]
+        rows, winners = [], []
+        for city in cities:
+            eligible = [st for st in self.ranked(city.studios) if int(st["review_count"]) >= min_reviews]
+            if not eligible:
+                continue
+            top = eligible[0]
+            runner = eligible[1] if len(eligible) > 1 else None
+            winners.append((city, top, runner, len(eligible)))
+        perfect = sum(1 for _, top, _, _ in winners if float(top["rating"]) >= 5.0)
+        counts = sorted(int(top["review_count"]) for _, top, _, _ in winners)
+        median = counts[len(counts) // 2] if counts else 0
+        over_100 = sum(1 for value in counts if value >= 100)
+        runner_perfect = sum(1 for _, _, runner, _ in winners if runner and float(runner["rating"]) >= 5.0)
+        five_pool = sum(
+            sum(1 for st in self.ranked(city.studios) if int(st["review_count"]) >= min_reviews and float(st["rating"]) >= 5.0)
+            for city, _, _, _ in winners
+        )
+        spec_counter: Counter = Counter()
+        for _, top, _, _ in winners:
+            for spec_id in self.info[top["place_id"]]["specs"]:
+                spec_counter[spec_id] += 1
+        top_specs = [(si.SPEC_BY_ID[key][1], n) for key, n in spec_counter.most_common(3)]
+        spec_text = copy.join_list([f"{label.lower()} ({n})" for label, n in top_specs])
+        biggest = max(winners, key=lambda item: int(item[1]["review_count"]))
+        for city, top, runner, pool in winners:
+            runner_html = (
+                f'<a href="{esc(runner["url_path"])}">{esc(runner["name"])}</a> ({float(runner["rating"]):.1f}, {copy.comma(int(runner["review_count"]))})'
+                if runner else "None with 10+ reviews"
+            )
+            rows.append(
+                f'<tr><td><a href="{city.path}">{esc(city.name)}</a></td><td>{copy.comma(city.count)}</td>'
+                f'<td><a href="{esc(top["url_path"])}">{esc(top["name"])}</a></td>'
+                f'<td>{float(top["rating"]):.1f}</td><td>{copy.comma(int(top["review_count"]))}</td>'
+                f'<td>{runner_html}</td></tr>'
+            )
+        mean = self._state_mean()
+        body = f"""
+  <div class="blog-intro">
+    <p>This is the best-reviewed photo studio in each of the {copy.comma(len(winners))} Texas cities with the most studios in this directory. It does not simply pick the highest star rating, because a studio with three five-star reviews would beat one with hundreds of 4.9s. Instead every studio gets a review-weighted score, and only studios with at least {min_reviews} Google reviews are eligible.</p>
+  </div>
+  <section class="section-block" id="key-findings">
+    <h2>Key findings</h2>
+    <ul class="plain-list">
+      <li><strong>Volume wins.</strong> The median winner has {copy.comma(median)} Google reviews, and {copy.comma(over_100)} of the {copy.comma(len(winners))} winners have 100 or more.</li>
+      <li><strong>Five stars is not enough.</strong> {copy.comma(perfect)} of the {copy.comma(len(winners))} winners show a 5.0, and so do {copy.comma(runner_perfect)} runners-up. Across these cities, {copy.comma(five_pool)} studios with 10 or more reviews show a 5.0, so the number of reviews, not the stars, usually decides first place.</li>
+      <li><strong>The biggest review count</strong> among the winners belongs to <a href="{esc(biggest[1]["url_path"])}">{esc(biggest[1]["name"])}</a> in {esc(biggest[0].name)}, with {copy.comma(int(biggest[1]["review_count"]))} reviews.</li>
+      <li><strong>What the winners offer.</strong> The specialties most often found on the winners' listings or websites are {spec_text}.</li>
+    </ul>
+  </section>
+  <section class="section-block" id="table">
+    <h2>Top-rated photo studio by city</h2>
+    <p>Cities are ordered by how many studios this directory lists there. Ratings and review counts are as Google showed them when the directory was built.</p>
+    <div class="table-wrap"><table class="rank-table">
+      <thead><tr><th scope="col">City</th><th scope="col">Studios listed</th><th scope="col">Top-rated studio</th><th scope="col">Rating</th><th scope="col">Reviews</th><th scope="col">Runner-up</th></tr></thead>
+      <tbody>{"".join(rows)}</tbody>
+    </table></div>
+  </section>
+  <section class="section-block" id="method">
+    <h2>Methodology</h2>
+    <p>The 30 cities are the ones with the most photo studios in this directory, not the most residents. Within each city, operational studios with at least {min_reviews} Google reviews are ranked by a review-weighted score: (reviews &times; rating + {PRIOR_REVIEWS} &times; {mean:.2f}) / (reviews + {PRIOR_REVIEWS}), where {mean:.2f} is the review-weighted average rating of every rated studio in the directory. The formula pulls small samples toward the Texas average, so a studio needs both a high rating and a real number of reviews to finish first. Ties go to the studio with more reviews.</p>
+    <p>Listings come from a Google Maps export of Texas photography studios loaded into this directory in November 2026. A city winner reflects public Google reviews, not an inspection or a paid placement. No studio paid to be listed or ranked.</p>
+    <h3>Cite this ranking</h3>
+    <p>You are welcome to use this table with a link to this page. Suggested citation: PhotoStudiosTexas.com, &quot;{esc(guide["title"])},&quot; {fmt_day(guide_published(guide))}, {self.abs_url(self.guide_path(guide))}</p>
+  </section>
+  <p><a href="/blog/texas-photo-studio-report/">Texas photo studio report 2026</a> · <a href="/cities/">All cities</a> · <a href="/blog/how-to-choose-a-photo-studio-near-you/">How to choose a photo studio</a></p>
+"""
+        faq = [
+            (
+                "How is the top-rated photo studio in each city chosen?",
+                f"Studios with at least {min_reviews} Google reviews are ranked by a review-weighted score that pulls small samples toward the Texas average. "
+                "A studio needs both a high rating and enough reviews to finish first.",
+            ),
+            (
+                "Why is a studio with a 5.0 rating not first?",
+                "Because it has fewer reviews than the winner. A 4.9 from hundreds of reviews is stronger evidence than a 5.0 from a dozen.",
+            ),
+            (
+                "Did any studio pay to be ranked?",
+                "No. The ranking uses public Google ratings and review counts only.",
+            ),
+            (
+                "Can I use this ranking in an article?",
+                "Yes. Please link to this page as the source. The methodology section explains the formula.",
+            ),
+        ]
+        image = {
+            "src": "/og-image.png", "abs": self.abs_url("/og-image.png"),
+            "alt": "Highest-rated photo studio in 30 Texas cities, from PhotoStudiosTexas.com",
+            "width": 1200, "height": 630,
+        }
+        self._publish(guide, body, faq, image, "Highest-rated photo studios by Texas city")
+
     def build_guides(self) -> None:
         self.prepare_directory()
         self.prepare_categories()
@@ -1182,6 +1427,8 @@ class GuidesMixin:
             "how-to-choose-a-photo-studio-near-you": self._guide_how_to_choose,
             "photo-studio-rental-texas": self._guide_studio_rental,
             "texas-photo-studio-report": self._guide_state_report,
+            "dallas-fort-worth-boudoir-studios": self._guide_dfw_boudoir,
+            "highest-rated-photo-studio-in-each-texas-city": self._guide_top_by_city,
         }
         for guide in GUIDE_DEFS:
             builders[guide["slug"]](guide)
@@ -1217,7 +1464,7 @@ class GuidesMixin:
         )
         return f"""<section class="section"><div class="wrap">
   <div class="section-head"><h2>Practical studio guides</h2><a href="/blog/">All guides</a></div>
-  <p class="muted">How to choose, headshots in the cities people search, Houston boudoir, and self photo studios versus a traditional session.</p>
+  <p class="muted">How to choose, headshots in the cities people search, Houston and Dallas-Fort Worth boudoir, studio rental, and original Texas studio data.</p>
   <div class="chips">{chips}</div>
 </div></section>"""
 
@@ -1229,7 +1476,10 @@ class GuidesMixin:
         for guide in GUIDE_DEFS:
             image = "/og-image.png"
             alt = guide["title"]
-            if guide.get("city_slug") and guide["city_slug"] in self.city_by_slug:
+            if guide.get("city_slugs"):
+                image = self.category_image(cat.CAT_BY_ID[guide["spec_id"]][1])["src"]
+                alt = f'{guide["short"]}: Texas photo studio directory'
+            elif guide.get("city_slug") and guide["city_slug"] in self.city_by_slug:
                 image = self.city_image(self.city_by_slug[guide["city_slug"]])["src"]
                 alt = f'{guide["short"]} — {self.city_by_slug[guide["city_slug"]].name}, Texas'
             elif guide.get("category_id") == "self-photo":

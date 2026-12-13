@@ -858,12 +858,31 @@ class Site(DirectoryMixin, CategoryMixin, ExtrasMixin, GuidesMixin, TrustMixin, 
 </div></section>
 {self.home_lead_section()}
 <div class="wrap">{self.cta()}</div>"""
+        org_id = self.abs_url("/") + "#organization"
+        organization = {
+            "@context": "https://schema.org",
+            "@type": "Organization",
+            "@id": org_id,
+            "name": "PhotoStudiosTexas.com",
+            "alternateName": "Photo Studios Texas",
+            "url": self.abs_url("/"),
+            "logo": {"@type": "ImageObject", "url": self.abs_url("/icon-512.png"), "width": 512, "height": 512},
+            "image": self.abs_url("/og-image.png"),
+            "description": "An independent directory of photo studios in Texas, plus photo editing, photo enhancement, and custom pet portraits.",
+            "areaServed": {"@type": "State", "name": "Texas"},
+        }
+        if self.email:
+            organization["email"] = self.email
         schema = {
             "@context": "https://schema.org",
             "@type": "WebSite",
+            "@id": self.abs_url("/") + "#website",
             "name": "PhotoStudiosTexas.com",
+            "alternateName": "Photo Studios Texas",
             "url": self.abs_url("/"),
+            "inLanguage": "en-US",
             "description": f"Directory of {studio_count} photo studios in {city_count} Texas cities.",
+            "publisher": {"@id": org_id},
         }
         title = "Photo Studios in Texas | PhotoStudiosTexas.com"
         description = (
@@ -871,7 +890,7 @@ class Site(DirectoryMixin, CategoryMixin, ExtrasMixin, GuidesMixin, TrustMixin, 
             f"Compare ratings and hours, then book a studio with one quick form."
         )
         extra_head += '<script src="/assets/home-geo.js" defer></script>\n'
-        self.write_page("/", self.layout(title, description, "/", body, "home", [schema], extra_head=extra_head, directory=True))
+        self.write_page("/", self.layout(title, description, "/", body, "home", [organization, schema], extra_head=extra_head, directory=True))
 
     def build_texas(self) -> None:
         path = "/tx/"
@@ -1183,7 +1202,7 @@ class Site(DirectoryMixin, CategoryMixin, ExtrasMixin, GuidesMixin, TrustMixin, 
         about_schema = {
             "@context": "https://schema.org", "@type": "AboutPage", "url": self.abs_url(path),
             "name": "About PhotoStudiosTexas.com",
-            "mainEntity": {"@type": "Organization", "name": "PhotoStudiosTexas.com", "url": self.abs_url("/"),
+            "mainEntity": {"@type": "Organization", "@id": self.abs_url("/") + "#organization", "name": "PhotoStudiosTexas.com", "url": self.abs_url("/"),
                            "logo": self.abs_url("/icon-512.png"), "areaServed": "Texas"},
         }
         if self.email:

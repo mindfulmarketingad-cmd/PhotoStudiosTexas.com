@@ -179,8 +179,32 @@ FAQ = {
 }
 SEO = {
     "self-photo": {
-        "title": "Self Photo Studio Near Me in Texas | Self Portrait Studios",
-        "description": "Find a self photo studio near you in Texas. Self portrait studios, selfie studios, and self-serve spaces where you take your own photos.",
+        "title": "Selfie Studio Near Me in Texas: Self Photo and Self Portrait Studios",
+        "description": "Selfie studios and self portrait studios in Texas where you take your own pictures with a remote: compare ratings, online booking, headshot pods, and rentals by city.",
+    },
+}
+# Hand-maintained page notes: an updated date plus a "by what you need" section.
+CATEGORY_NOTES = {
+    "self-photo": {
+        "updated": "2026-12-13",
+        "heading": "Texas selfie studios by what you need",
+        "intro": "Most self photo studios are one room with a backdrop, lights, and a remote or a timer. What separates them is what else they offer. Counts below use the same evidence as the filters on this page.",
+        "needs": [
+            ("headshots", "Headshots", "Self portrait rooms and automatic headshot pods whose listing or website names headshots."),
+            ("graduation", "Graduation and senior photos", "Studios that name graduation or senior portraits, useful for a cap and gown photo without booking a photographer."),
+            ("photo-booth", "Photo booth style sessions", "Studios that also offer a photo booth, for groups, parties, or a more casual shoot."),
+            ("rental", "Rent the room instead", "Studios that also rent the space to photographers and creators. Ask which product you are booking, because a rental may not include the self-shoot setup."),
+        ],
+        "faq": [
+            (
+                "What is a selfie studio?",
+                "A selfie studio is a self photo studio by another name: a room with a backdrop, lighting, and a remote shutter, timer, or mirror camera, so you take your own pictures without a photographer. Some are built for groups and props, others for a clean headshot.",
+            ),
+            (
+                "How does a self serve photo studio work?",
+                "You book a time slot, and the studio sets up the backdrop and lights. You take the photos yourself with a remote, a timer, or a screen. Session length, how photos are delivered, the number of edited images, and whether props are included vary by studio, so check before you book.",
+            ),
+        ],
     },
 }
 SOURCE_GROUP = {
@@ -195,6 +219,13 @@ SOURCE_PHRASE = {
     "manual review": "a manual review",
     "website": "the studio's own website",
 }
+
+
+def _fmt_day(iso: str) -> str:
+    year, month, day = (int(part) for part in iso.split("-"))
+    months = ["January", "February", "March", "April", "May", "June", "July",
+              "August", "September", "October", "November", "December"]
+    return f"{months[month - 1]} {day}, {year}"
 
 
 def _group(source: str) -> str:
@@ -406,7 +437,38 @@ class CategoryMixin:
   <p>A studio appears here only if there is real evidence it offers this service. We check its Google listing categories, its business name, its listing description, and the text on its own website (title, descriptions, headings, menu links, and service pages). A generic &ldquo;photographer&rdquo; listing with no mention of the service is not enough, and phrases that merely look similar (for example &ldquo;family-owned&rdquo; or &ldquo;wedding venue&rdquo;) do not count.</p>
   <p class="muted">Strongest evidence for the {comma(n)} {esc(noun_cap)} listed: {esc(basis)}. Each card shows the evidence type. Details can change, so confirm services with the studio before booking.</p>
 </section>"""
-        faq = FAQ.get(cid) or []
+        note = CATEGORY_NOTES.get(cid)
+        faq = list(FAQ.get(cid) or [])
+        needs_html = updated_html = ""
+        if note:
+            faq = note.get("faq", []) + faq
+            tag_counts: Counter = Counter(t for st in members for t in self.tag_ids(st))
+            items = []
+            for tag, label, text in note["needs"]:
+                group = [st for st in members if tag in self.tag_ids(st)]
+                if not group:
+                    continue
+                solid = [st for st in self.ranked(group) if int(st.get("review_count") or 0) >= 10]
+                best = (solid or self.ranked(group) or group)[0]
+                items.append(
+                    f'<li><strong>{esc(label)} ({comma(tag_counts[tag])}):</strong> {esc(text)} '
+                    f'Highest review-weighted: <a href="{esc(best["url_path"])}">{esc(best["name"])}</a> in {esc(best["city"])}.</li>'
+                )
+            booking = tag_counts.get("f-booking", 0)
+            access = tag_counts.get("f-wheelchair", 0)
+            priced = [st for st in members if (self.info[st["place_id"]].get("prices") or {})]
+            price_line = (
+                f"Only {comma(len(priced))} of the {comma(n)} publish a session price on their website, so ask for the rate, the session length, and how many edited photos are included."
+                if priced else "None of them publish a session price on their website, so ask for the rate, the session length, and how many edited photos are included."
+            )
+            needs_html = f"""<section class="section" id="by-need">
+  <h2>{esc(note["heading"])}</h2>
+  <p>{esc(note["intro"])}</p>
+  <ul class="plain-list">{"".join(items)}</ul>
+  <p>{comma(booking)} of the {comma(n)} link an online booking page from Google, and {comma(access)} note a wheelchair accessible entrance or parking. {price_line}</p>
+</section>"""
+            updated = note["updated"]
+            updated_html = f'<p class="muted">Updated <time datetime="{updated}">{_fmt_day(updated)}</time></p>'
         faq_html = ""
         if faq:
             faq_items = "".join(f"<dt>{esc(q)}</dt><dd>{esc(a)}</dd>" for q, a in faq)
@@ -423,6 +485,7 @@ class CategoryMixin:
     <p class="lede">{comma(n)} {esc(noun_cap)} across {comma(cities)} Texas {"city" if cities == 1 else "cities"}.{top}</p>
     <p class="muted">{esc(INTRO[cid])}</p>
     {self.category_guide_html(cid)}
+    {updated_html}
   </div>
   <figure class="featured"><img src="{esc(image["src"])}" alt="{esc(image["alt"])}" width="1200" height="630" fetchpriority="high" decoding="async"></figure>
 </div>
@@ -436,7 +499,7 @@ class CategoryMixin:
   <div class="card-grid" id="studio-grid" data-category="{esc(cid)}">{cards}</div>
   <p class="no-results" id="no-results" hidden>No studios match those filters. <button type="button" class="link-btn" id="f-reset-2">Reset filters</button></p>
 </div></section>
-<div class="wrap">{method}{faq_html}{sib_html}{self.cta()}</div>"""
+<div class="wrap">{needs_html}{method}{faq_html}{sib_html}{self.cta()}</div>"""
         item_list = {
             "@context": "https://schema.org", "@type": "ItemList",
             "name": c["h1"], "numberOfItems": n,
@@ -449,6 +512,9 @@ class CategoryMixin:
             "primaryImageOfPage": {"@type": "ImageObject", "url": image["abs"], "width": 1200, "height": 630, "caption": image["alt"]},
             "image": image["abs"],
         }
+        if note:
+            page["dateModified"] = note["updated"]
+            self.page_lastmod[path] = note["updated"]
         seo = SEO.get(cid) or {}
         title = seo.get("title") or f'{c["h1"]} | PhotoStudiosTexas'
         description = seo.get("description") or (

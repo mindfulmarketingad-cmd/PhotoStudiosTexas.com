@@ -184,6 +184,88 @@
         }
       ],
       "nearby_note": "Distances are straight-line from the studio's map pin. Restaurant hours change, so check before you go."
+    },
+    "ChIJIxCiNvqzQIYR0gFZxkFZZfc": {
+      "checked": "2026-12-13",
+      "title": "Scott Tate Photography (Humble, TX) | School and Sports Portraits, Hours and Reviews",
+      "lede": "Scott Tate Photography is a school and sports portrait company with an office on 1st Street East in old town Humble. Its website is built around school picture days, sports and team photos, and commencement, with online ordering for parents rather than walk-in studio sessions.",
+      "sources": [
+        {
+          "label": "Scott Tate Photography homepage (scott-tate.com)",
+          "url": "https://scott-tate.com/"
+        },
+        {
+          "label": "Google listing data for this studio, as collected for this directory",
+          "url": ""
+        },
+        {
+          "label": "Nearby restaurants and coffee from a Google Places lookup",
+          "url": ""
+        }
+      ],
+      "facts": [
+        [
+          "What they do",
+          "School portraits, sports and team photos, school activities, spring picture day and classroom photos, and commencement are the services named on the website. The school, sports, and spring sections showed \"Check back soon\" when checked, so details for the current season were not posted yet."
+        ],
+        [
+          "Ordering school photos",
+          "The homepage says to pre-order a student's portrait online by entering the online event name printed on the school flyer, which is often the school name. A second link lets you order with an access code after picture day. If the flyer is lost, the site says to contact the office."
+        ],
+        [
+          "Office address",
+          "615 1st Street East, Humble. The website also lists a separate mailing address on 2nd Street, so do not use that one for a visit."
+        ],
+        [
+          "Hours (company website)",
+          "Monday to Friday, 9 AM to 5 PM. Closed Saturday and Sunday. The Google listing shows only Tuesday to Thursday, 9 AM to 5 PM, so call before a Monday or Friday visit."
+        ],
+        [
+          "Booking",
+          "The website does not offer booking for individual studio sessions. Picture days are arranged through schools and teams, and parents order through the online links."
+        ],
+        [
+          "Google reviews",
+          "3.4 stars from 63 reviews when this directory collected the listing: 32 five-star, 6 four-star, 2 three-star, 3 two-star, and 20 one-star. With ratings this split, read the most recent reviews on Google before you order."
+        ],
+        [
+          "Parking",
+          "The Google listing notes a wheelchair accessible parking lot. Restaurants nearby on 1st Street East also list free lot and street parking."
+        ]
+      ],
+      "not_published": [
+        "prices or package costs",
+        "studio sessions for walk-in customers",
+        "retake day dates for this school year",
+        "delivery times for ordered prints"
+      ],
+      "nearby_food": [
+        {
+          "name": "Katherine Ann's",
+          "note": "lunch spot, about 0.1 miles, on 1st Street East"
+        },
+        {
+          "name": "Letty's Authentic Mexican Cocina",
+          "note": "about 0.2 miles, on 1st Street East"
+        },
+        {
+          "name": "The Taco Shop On First Street",
+          "note": "breakfast tacos, about 0.2 miles, on 1st Street East"
+        },
+        {
+          "name": "Conchas Cafe Bakery",
+          "note": "coffee and pan dulce, about 0.2 miles, on East Main Street"
+        },
+        {
+          "name": "Kay's Sandwiches & Burgers",
+          "note": "about 0.2 miles, on Charles Street"
+        },
+        {
+          "name": "Country Smokin Burgers",
+          "note": "about 0.3 miles, on 1st Street"
+        }
+      ],
+      "nearby_note": "Distances are straight-line from the studio's map pin. Restaurant hours change, so check before you go."
     }
   }
 }
