@@ -288,11 +288,10 @@ class ExtrasMixin:
         if common:
             intro.append(f"The most common specialties across {esc(city.name)} listings are {esc(si.join_list(common))}.")
         needs_html = self._needs_section(city)
-        quick = "".join(
-            f'<tr><td>{i}</td><td><a href="#rank-{i}">{esc(s["name"])}</a></td><td>{float(s["rating"]):.1f}</td>'
-            f'<td>{comma(int(s["review_count"]))}</td><td>{self.rank_score(s):.2f}</td></tr>'
-            for i, s in enumerate(top, start=1))
         items = "".join(self.blog_item(i, s, city) for i, s in enumerate(top, start=1))
+        spec_chip_links = " ".join(
+            f'<a class="chip" href="{city.path}{si.SPEC_BY_ID[k][2]}/">{esc(si.SPEC_BY_ID[k][3])} <span class="muted">{len(m)}</span></a>'
+            for k, m in sorted((self.spec_pages.get(city.slug) or {}).items(), key=lambda kv: (-len(kv[1]), kv[0]))[:6])
         # FAQ from data
         faq = [
             (f"What is the best photo studio in {city.name}, Texas?",
@@ -334,8 +333,10 @@ class ExtrasMixin:
 <div class="wrap blog-post">
   <div class="blog-intro">{"".join(f"<p>{p}</p>" for p in intro)}</div>
   <section class="section-block" id="quick-list">
-    <h2>Quick list</h2>
-    <div class="table-wrap"><table class="rank-table"><thead><tr><th>#</th><th>Studio</th><th>Rating</th><th>Reviews</th><th>Score</th></tr></thead><tbody>{quick}</tbody></table></div>
+    <h2>The top {n} at a glance</h2>
+    {self.stat_chips([(comma(city.count), "studios listed"), (comma(len(rated_all)), "with reviews"), (f"{avg:.1f}", "average rating"), (str(n), "ranked here")])}
+    {('<p class="lb-feat-links"><span class="muted">Browse by service:</span> ' + spec_chip_links + '</p>') if spec_chip_links else ""}
+    {self.list_browser(top, label="ranked studios", ranked=True, more_href=city.path, more_label=f"Show all {comma(city.count)} studios in {city.name}")}
   </section>
   {items}
   {needs_html}

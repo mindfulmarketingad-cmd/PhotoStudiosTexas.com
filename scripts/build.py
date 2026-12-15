@@ -25,6 +25,7 @@ from extra_pages import TOOLS, ExtrasMixin
 from headshot_page import HeadshotMixin
 from pet_portraits import PetMixin
 from guides import GuidesMixin
+from gstyle import GStyleMixin, VERSION as GSTYLE_VERSION
 from lead_form import LeadMixin
 from titlecase import title_case_headings
 from trust_pages import LEGAL_LINKS, TrustMixin
@@ -350,7 +351,7 @@ class City:
         return len(self.studios)
 
 
-class Site(DirectoryMixin, CategoryMixin, ExtrasMixin, GuidesMixin, TrustMixin, LeadMixin, PetMixin, HeadshotMixin):
+class Site(GStyleMixin, DirectoryMixin, CategoryMixin, ExtrasMixin, GuidesMixin, TrustMixin, LeadMixin, PetMixin, HeadshotMixin):
     def __init__(self):
         payload = load_json(DATA_PATH)
         self.config = load_json(CONFIG_PATH)
@@ -491,6 +492,7 @@ class Site(DirectoryMixin, CategoryMixin, ExtrasMixin, GuidesMixin, TrustMixin, 
     def header(self, active: str) -> str:
         items = [
             ("home", "/", "Home"),
+            ("map", "/map/", "Map"),
             ("cities", "/cities/", "Cities"),
             *(("categories", "/categories/", "Categories"),) * bool(self.categories_exist()),
             ("blog", "/blog/", "Blog"),
@@ -519,6 +521,7 @@ class Site(DirectoryMixin, CategoryMixin, ExtrasMixin, GuidesMixin, TrustMixin, 
     <input class="nav-toggle" id="nav-toggle" type="checkbox">
     <label class="nav-burger" for="nav-toggle" role="button"><b class="visually-hidden">Menu</b><span></span></label>
     <nav class="nav" aria-label="Primary">{''.join(links)}</nav>
+    {self.theme_toggle()}
   </div>
 </header>"""
 
@@ -646,8 +649,9 @@ class Site(DirectoryMixin, CategoryMixin, ExtrasMixin, GuidesMixin, TrustMixin, 
     def layout(self, *args, **kwargs) -> str:
         return title_case_headings(self._layout(*args, **kwargs))
 
-    def _layout(self, title: str, description: str, path: str, body: str, active: str, schemas: list, robots: str = "index,follow", extra_head: str = "", image: dict | None = None, directory: bool = False) -> str:
+    def _layout(self, title: str, description: str, path: str, body: str, active: str, schemas: list, robots: str = "index,follow", extra_head: str = "", image: dict | None = None, directory: bool = False, body_class: str = "") -> str:
         canonical = self.abs_url(path)
+        body_attr = f' class="{esc(body_class)}"' if body_class else ""
         description = meta_text(description)
         schema_html = "\n".join(json_script(item) for item in schemas)
         extra_js = '\n<script src="/assets/directory.js" defer></script>' if directory else ""
@@ -677,9 +681,9 @@ class Site(DirectoryMixin, CategoryMixin, ExtrasMixin, GuidesMixin, TrustMixin, 
 {self.head_links(image)}
 <link rel="stylesheet" href="/assets/site.css">
 <link rel="stylesheet" href="/assets/directory.css">
-{extra_head}{schema_html}
+{self.gstyle_head()}{extra_head}{schema_html}
 </head>
-<body>
+<body{body_attr}>
 <a class="skip" href="#main">Skip to content</a>
 {self.header(active)}
 <main id="main">{body}</main>
@@ -780,72 +784,8 @@ class Site(DirectoryMixin, CategoryMixin, ExtrasMixin, GuidesMixin, TrustMixin, 
         )
         dots_html = hero_feature_dots_html(len(default_slides)) if default_slides else ""
         feature_json = json.dumps(pool, ensure_ascii=False, separators=(",", ":"))
-        extra_head = (
-            '<link rel="preload" as="image" type="image/webp" href="/images/hero/studio-desktop.webp" media="(min-width: 701px)" fetchpriority="high">\n'
-            '<link rel="preload" as="image" type="image/webp" href="/images/hero/studio-mobile.webp" media="(max-width: 700px)" fetchpriority="high">\n'
-            '<script src="/assets/hero-feature.js" defer></script>\n'
-        )
-        body = f"""<!-- Hero backdrop photo: Alexander Dummer, "Photographic studio", Unsplash (https://unsplash.com/photos/aS4Duj2j7r4). Published 16 August 2016. License: CC0 1.0 Public Domain. -->
-<section class="home-hero">
-  <div class="home-hero-media" aria-hidden="true">
-    <picture>
-      <source media="(max-width: 700px)" type="image/webp" srcset="{HERO_URL}/studio-mobile.webp">
-      <source type="image/webp" srcset="{HERO_URL}/studio-desktop.webp">
-      <img src="{HERO_URL}/studio-desktop.jpg" alt="" width="1920" height="1080" fetchpriority="high" decoding="async">
-    </picture>
-  </div>
-  <div class="home-hero-overlay" aria-hidden="true"></div>
-  <div class="wrap home-hero-grid">
-    <div class="home-hero-content">
-      <p class="eyebrow"><a href="/tx/">Texas directory</a></p>
-      <h1>Find the Best Photo Studios in Texas</h1>
-      <hr class="rule">
-      <p class="lede">{comma(studio_count)} photography studios across {comma(city_count)} cities. Pick your city to open its studios, or see the top-rated studios near you below.</p>
-      <form class="hero-city-search" id="hero-city-select" action="/cities/" method="get" onsubmit="var v=this.elements['city'].value;if(v){{location.href=v;}}return false;">
-        <label class="visually-hidden" for="city-select">Choose a Texas city</label>
-        <select id="city-select" name="city" onchange="if(this.value)location.href=this.value">{datalist}</select>
-        <button class="btn btn-orange" type="submit">Go</button>
-      </form>
-      <script type="application/json" id="city-paths">{json.dumps(city_paths, ensure_ascii=False, separators=(",", ":"))}</script>
-      <div class="hero-actions">
-        <a class="btn btn-orange" href="#cities">Browse Cities</a>
-        <a class="btn btn-ghost" href="/services/">Photo services</a>
-      </div>
-      <p class="hero-chip-label">Popular cities</p>
-      <div class="hero-chips">{chips}</div>
-    </div>
-    <aside class="hero-feature" id="hero-feature" aria-roledescription="carousel" aria-label="Featured photo studios">
-      <div class="hero-feature-viewport">
-        {slides_html}
-      </div>
-      <div class="hero-feature-ui">
-        <button type="button" class="hero-feature-nav" data-hero-feature-prev aria-label="Previous featured studio"><span aria-hidden="true">‹</span></button>
-        <div class="hero-feature-dots" role="group" aria-label="Choose a featured studio">{dots_html}</div>
-        <button type="button" class="hero-feature-nav" data-hero-feature-next aria-label="Next featured studio"><span aria-hidden="true">›</span></button>
-      </div>
-      <script type="application/json" id="hero-feature-data">{feature_json}</script>
-    </aside>
-  </div>
-  <p class="home-hero-credit">Backdrop photo: <a href="https://unsplash.com/photos/aS4Duj2j7r4" rel="noopener noreferrer">Alexander Dummer / Unsplash</a> (CC0)</p>
-</section>
-<section class="section section-search"><div class="wrap">
-  <div class="search-bar" role="search">
-    <div>
-      <label class="visually-hidden" for="studio-search">Search studios or cities</label>
-      <input id="studio-search" type="search" placeholder="Search by studio or city" autocomplete="off">
-    </div>
-  </div>
-  <div id="search-results" class="search-results" aria-live="polite"></div>
-  <noscript><p>Every city is listed below. The search box runs in the browser.</p></noscript>
-</div></section>
-<section class="section section-sand" id="near-you"><div class="wrap">
-  <div class="section-head"><h2 id="near-title">Featured studios across Texas</h2><a id="near-link" href="/cities/">All cities</a></div>
-  <div class="near-bar" id="near-bar" hidden>
-    <p class="muted" id="near-note"></p>
-    <button type="button" class="btn" id="near-precise">Use my precise location</button>
-  </div>
-  <div class="card-grid" id="near-grid">{featured}</div>
-</div></section>
+        extra_head = ""
+        body = f"""{self.home_search_html()}
 {self.home_guide_section()}
 <section class="section"><div class="wrap">
   <div class="section-head"><h2>Best photo studios by city</h2><a href="/blog/">All city guides</a></div>
@@ -889,7 +829,6 @@ class Site(DirectoryMixin, CategoryMixin, ExtrasMixin, GuidesMixin, TrustMixin, 
             f"Browse {comma(studio_count)} photo studios across {comma(city_count)} Texas cities. "
             f"Compare ratings and hours, then book a studio with one quick form."
         )
-        extra_head += '<script src="/assets/home-geo.js" defer></script>\n'
         self.write_page("/", self.layout(title, description, "/", body, "home", [organization, schema], extra_head=extra_head, directory=True))
 
     def build_texas(self) -> None:
@@ -1409,11 +1348,14 @@ class Site(DirectoryMixin, CategoryMixin, ExtrasMixin, GuidesMixin, TrustMixin, 
         self.build_headshot_generator()
         self.build_legal()
         self.build_claim_pages()
+        self.build_map_page()
+        self.build_search_page()
         self.build_html_sitemap()
         self.build_404()
         self.build_feeds()
         self.write_runtime_assets()
         self.write_geo_index()
+        self.write_places()
         self.write_llms()
         stats = self.content_stats
         print(

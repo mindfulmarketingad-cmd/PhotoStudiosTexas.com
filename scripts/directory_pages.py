@@ -554,7 +554,6 @@ class DirectoryMixin:
         studios = sorted(city.studios, key=lambda s: (
             s.get("rating") is None, -(s.get("rating") or 0), -(s.get("review_count") or 0),
             s["name"].lower(), s["place_id"]))
-        cards = "".join(self.studio_card(s, show_city=False, index=i) for i, s in enumerate(studios))
         image = self.city_image(city)
         crumbs = [("Home", "/"), ("Texas", "/tx/"), (city.name, None)]
         noun = "photo studio" if city.count == 1 else "photo studios"
@@ -613,10 +612,9 @@ class DirectoryMixin:
 {self.city_category_links(city)and '<div class="wrap">' + self.city_category_links(city) + '</div>'}
 <div class="wrap">{note_html}{rich_html}</div>
 <section class="section" id="studios"><div class="wrap">
-  <h2 class="visually-hidden">All {esc(city.name)} photo studios</h2>
-  {self.filter_bar(city)}
-  <div class="card-grid" id="studio-grid" data-city="{esc(city.name)}">{cards}</div>
-  <p class="no-results" id="no-results" hidden>No studios match those filters. <button type="button" class="link-btn" id="f-reset-2">Reset filters</button></p>
+  <h2>All {comma(city.count)} {noun} in {esc(city.name)}</h2>
+  {self.city_stat_chips(studios)}
+  {self.list_browser(studios, label=noun, ranked=False)}
 </div></section>
 <div class="wrap">{self.nearby_html(city)}{self.cta()}</div>"""
         item_list = {
@@ -657,7 +655,6 @@ class DirectoryMixin:
         path = f"{city.path}{slug}/"
         members = sorted(members, key=lambda s: (s.get("rating") is None, -(s.get("rating") or 0),
                                                  -(s.get("review_count") or 0), s["name"].lower()))
-        cards = "".join(self.studio_card(s, show_city=False, index=i) for i, s in enumerate(members))
         image = self.city_image(city)
         crumbs = [("Home", "/"), ("Texas", "/tx/"), (city.name, city.path), (crumb_label, None)]
         sibling = [
@@ -724,7 +721,7 @@ class DirectoryMixin:
   <figure class="featured"><img src="{esc(image["src"])}" alt="{esc(image["alt"])}" width="1200" height="630" fetchpriority="high" decoding="async"></figure>
 </div>
 <div class="wrap">{rich_html}</div>
-<section class="section"><div class="wrap"><div class="card-grid" id="studio-grid">{cards}</div></div></section>
+<section class="section"><div class="wrap">{self.list_browser(members, label=("studio" if count == 1 else "studios"), ranked=False)}</div></section>
 <div class="wrap">{sibling_html}{near_html}<p><a href="{city.path}">All photo studios in {esc(city.name)}</a></p>{self.cta()}</div>"""
         item_list = {
             "@context": "https://schema.org", "@type": "ItemList",
@@ -974,24 +971,15 @@ class DirectoryMixin:
             noun = "review" if count == 1 else "reviews"
             tail = f' <a class="muted" href="#reviews">({comma(int(count))} {noun})</a>' if count else ""
             rating_line = f'<p class="rating rating-lg">{stars(rating)} <b>{float(rating):.1f}</b>{tail}</p>'
-        onerr = f"this.onerror=null;this.src='{image['fallback']}';this.width=1200;this.height=630"
-        hero = (f'<figure class="featured studio-featured"><img src="{esc(image["src"])}" alt="{esc(image["alt"])}" '
-                f'width="{image["width"]}" height="{image["height"]}" fetchpriority="high" decoding="async" '
-                f'referrerpolicy="no-referrer" onerror="{onerr}"></figure>')
-        body = f"""<div class="wrap page-head">
-  {self.crumbs(crumbs)}
-  <div class="studio-layout">
-    <div class="studio-main">
-      {hero}
-      {self.badge(studio)}
-      <h1>{esc(studio["name"])}</h1>
-      <hr class="rule">
+        body = f"""<div class="wrap page-head sp-page">
+  {self.studio_head_html(studio, city, image, rating_line, self.crumbs(crumbs))}
+  <div class="sp-layout">
+    <div class="studio-main sp-main">
       <p class="lede">{esc(category)} in <a href="{city.path}">{esc(city.name)}</a>, Texas.</p>
-      {rating_line}
       {self.chips_html(studio, limit=8)}
-      {self.actions_html(studio)}
       <div id="owner-profile" data-path="{esc(studio["url_path"])}"></div>
       {self.glance_section(studio, info)}
+      {self.features_card(studio)}
       {self.checked_details_section(studio)}
       {self.website_section(info)}
       {self.studio_guide_line(studio, city)}
@@ -1001,13 +989,15 @@ class DirectoryMixin:
       {self.hours_section(studio, info)}
       {self.amenities_section(studio)}
       {self.reviews_section(studio)}
-      {self.map_section(studio)}
     </div>
-    <aside class="panel studio-aside">
-      <h2>Details</h2>
-      <dl class="facts">{self.facts_html(studio)}</dl>
-      <p class="note">Listing data comes from Google and the studio's website and may be out of date. <a href="/disclaimer/">About our data</a>.</p>
-      <p class="claim-links"><strong>Own or manage this studio?</strong><br><a class="btn btn-small claim-cta" href="{esc(self.claim_href(studio["name"], studio["url_path"]))}" rel="nofollow">Claim this listing</a><br><a href="{esc(self.claim_href(studio["name"], studio["url_path"]))}#claim-other" rel="nofollow">Update this listing</a><br><a href="{esc(self.claim_href(studio["name"], studio["url_path"], True))}" rel="nofollow">Request removal</a></p>
+    <aside class="sp-side">
+      {self.studio_side_html(studio, city)}
+      <section class="sp-card studio-aside">
+        <h2>Details</h2>
+        <dl class="facts">{self.facts_html(studio)}</dl>
+        <p class="note">Listing data comes from Google and the studio's website and may be out of date. <a href="/disclaimer/">About our data</a>.</p>
+        <p class="claim-links"><strong>Own or manage this studio?</strong><br><a class="btn btn-small claim-cta" href="{esc(self.claim_href(studio["name"], studio["url_path"]))}" rel="nofollow">Claim this listing</a><br><a href="{esc(self.claim_href(studio["name"], studio["url_path"]))}#claim-other" rel="nofollow">Update this listing</a><br><a href="{esc(self.claim_href(studio["name"], studio["url_path"], True))}" rel="nofollow">Request removal</a></p>
+      </section>
     </aside>
   </div>
   {self.related_html(studio, city, info)}

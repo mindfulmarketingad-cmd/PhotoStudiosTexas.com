@@ -300,7 +300,7 @@ def main() -> int:
     # Featured image, filter bar, schema image, and reviews/hours sections.
     for studio in data["studios"]:
         text = pages[studio["url_path"]]["text"]
-        if 'class="featured studio-featured"' not in text or 'fetchpriority="high"' not in text:
+        if 'class="sp-photo"' not in text or 'fetchpriority="high"' not in text:
             errors.append(f"{studio['url_path']} has no featured image")
         if '"image":' not in text or 'name="twitter:image"' not in text:
             errors.append(f"{studio['url_path']} is missing image metadata")
@@ -310,7 +310,7 @@ def main() -> int:
             errors.append(f"{studio['url_path']} has hours data but no hours section")
     for slug in city_slugs:
         text = pages[f"/tx/{slug}/"]["text"]
-        if 'class="featured"' not in text or 'id="filter-bar"' not in text:
+        if 'class="featured"' not in text or 'data-lb ' not in text:
             errors.append(f"/tx/{slug}/ is missing the featured image or filter bar")
         if f"/images/city/{slug}.png" not in text or not (DIST / "images" / "city" / f"{slug}.png").is_file():
             errors.append(f"/tx/{slug}/ city image missing")
@@ -375,7 +375,7 @@ def main() -> int:
                     errors.append(f"missing city category page {city_cat_path}")
                     continue
                 text_c = pages[city_cat_path]["text"]
-                listed = set(re.findall(r'<a class="studio-card" href="([^"]+)"', text_c))
+                listed = set(re.findall(r'<a class="studio-card" href="([^"]+)"', text_c)) | set(re.findall(r'<li class="lb-row"[^>]* data-url="([^"]+)"', text_c))
                 if listed != expected:
                     errors.append(f"{city_cat_path} lists {len(listed)} studios, evidence says {len(expected)}")
                 if f'href="{city_path}"' not in text_c:
@@ -565,6 +565,10 @@ def main() -> int:
             # carry the site's Associates tag. Anything else on Amazon still fails.
             if host_name == "www.amazon.com" and AMAZON_TAG in href:
                 continue
+            # Directions buttons: a Google Maps route to the studio's coordinates.
+            # It carries no phone, email, homepage, or social link.
+            if host_name == "www.google.com" and href.startswith("https://www.google.com/maps/dir/?api=1&amp;destination="):
+                continue
             errors.append(f"{path} links to an external site: {host_name}")
         for key in ('"telephone"', '"sameAs"', '"hasMap"', '"ReserveAction"'):
             if key in text:
@@ -602,7 +606,7 @@ def main() -> int:
     )
     if errors:
         print(f"{len(errors)} problems:", file=sys.stderr)
-        for error in errors[:40]:
+        for error in errors[:int(__import__("os").environ.get("SHOW", "40"))]:
             print(f"- {error}", file=sys.stderr)
         return 1
     print("Internal links, sitemap, icons, and orphans: ok")

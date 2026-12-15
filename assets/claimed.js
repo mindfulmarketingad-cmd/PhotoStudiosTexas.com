@@ -34,7 +34,7 @@
   }
 
   function render(data) {
-    var h1 = document.querySelector(".studio-main h1");
+    var h1 = document.querySelector(".sp-head h1, .studio-main h1");
     if (h1 && !document.querySelector(".claimed-badge")) {
       var b = el("p", "claimed-badge", "\u2713 Claimed listing");
       b.title = "The studio's owner has claimed and manages this listing.";
