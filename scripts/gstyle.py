@@ -318,7 +318,7 @@ class GStyleMixin:
       <div class="gp-head"><h2 id="gp-title">Places</h2></div>
       <div class="gp-grid">
         <ol class="gp-list" data-gp-list></ol>
-        <div class="gp-map"><div class="gp-map-canvas" data-gp-canvas></div><a class="gp-open btn" data-gp-open href="/map/">Open in Maps</a></div>
+        <div class="gp-map"><div class="gp-map-canvas" data-gp-canvas></div><a class="gp-mapbtn btn" data-gp-open href="/map/">Open in Maps</a></div>
       </div>
       <a class="gp-more" data-gp-more href="/map/">More places →</a>
     </section>
