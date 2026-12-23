@@ -5,10 +5,11 @@ const claims = require("../lib/claims/stripe-events");
 
 const CHECKOUT = new Set(["checkout.session.completed", "checkout.session.async_payment_succeeded"]);
 
-// Stripe sends the signed event here (account acct_1Ug36ARW3MR3eHRK). One endpoint and one secret
+// Stripe sends the signed event here (hub account acct_1MOoSILlgxXvIOfe). One endpoint and one secret
 // (STRIPE_WEBHOOK_SECRET) serve both products:
 //  - headshot credit packs ($9.99): checkout.session.completed / async_payment_succeeded
 //  - Featured listing claims ($49.99/mo): checkout.session.completed, customer.subscription.updated / deleted
+// This handler verifies signatures only; it does not call the Stripe API, so STRIPE_SECRET_KEY is unused.
 module.exports = async function handler(req, res) {
   if (req.method !== "POST") return json(res, 405, { ok: false, error: "Method not allowed" });
   const secret = process.env.STRIPE_WEBHOOK_SECRET || "";
