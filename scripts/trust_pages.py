@@ -244,7 +244,7 @@ class TrustMixin:
   </div>"""
 
     def claim_flow_html(self) -> str:
-        link = self.claim_payment_link() or "https://buy.stripe.com/cNi8wR0PygsHgqoely5kk07"
+        link = self.claim_payment_link() or "https://buy.stripe.com/8x2cN6beqeJiff08lEfrW1n"
         benefits = [
             "<strong>Featured placement:</strong> top spots in your city's listings, which can bring up to 3x more views",
             "A <strong>Featured and Claimed badge</strong> on your listing page",

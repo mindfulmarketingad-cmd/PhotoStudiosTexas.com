@@ -2,8 +2,8 @@
   "_comment": "Payment links live here. Set STRIPE_PAYMENT_LINK for photo editing, STRIPE_PAYMENT_LINK_ENHANCE for photo enhancement, and STRIPE_PAYMENT_LINK_HEADSHOT for the Professional Headshot Generator to the full Stripe Payment Link URL (https://buy.stripe.com/...). Leave a key as an empty string until that link exists. Rebuild with python3 scripts/build.py after changing this file. Forms post to /api/submit (Vercel function, emails via Resend to FORM_TO_EMAIL set in Vercel env); ORDER_FORM_ENDPOINT is unused. CONTACT_EMAIL is shown publicly if set; leave empty until a real mailbox exists on the domain. Do not put secret keys here. A Payment Link URL is public.",
   "canonicalBase": "https://photostudiostexas.com",
   "siteName": "PhotoStudiosTexas.com",
-  "STRIPE_PAYMENT_LINK": "https://buy.stripe.com/cNi5kF55Odgvdec5P25kk02",
-  "STRIPE_PAYMENT_LINK_ENHANCE": "https://buy.stripe.com/cNidRbdCk6S7ca87Xa5kk03",
+  "STRIPE_PAYMENT_LINK": "https://buy.stripe.com/14A4gA0zMfNm0k61XgfrW1l",
+  "STRIPE_PAYMENT_LINK_ENHANCE": "https://buy.stripe.com/aFadRaaamdFe8QC0TcfrW1m",
   "STRIPE_PAYMENT_LINK_HEADSHOT": "https://buy.stripe.com/bJedRbcyg1xN2zydhu5kk06",
   "ORDER_FORM_ENDPOINT": "",
   "CONTACT_EMAIL": "",
@@ -12,5 +12,5 @@
   "featuredPerCityCap": 2,
   "nearbyCityCount": 8,
   "footerCityCount": 12,
-  "STRIPE_CLAIM_PAYMENT_LINK": "https://buy.stripe.com/cNi8wR0PygsHgqoely5kk07"
+  "STRIPE_CLAIM_PAYMENT_LINK": "https://buy.stripe.com/8x2cN6beqeJiff08lEfrW1n"
 }
